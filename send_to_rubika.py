@@ -14,8 +14,8 @@ import base64
 import binascii
 import gzip
 import os
-import sys
 import tempfile
+from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -31,6 +31,11 @@ FILES_TO_UPLOAD = (
 SESSION_SECRET_ENV = "RUBIKA_SESSION_BASE64"
 SESSION_BASE_NAME = "rubika_session"
 TEHRAN_TIMEZONE = "Asia/Tehran"
+UPLOAD_INTERVAL_SECONDS = 2 * 60 * 60  # At least two hours between upload batches.
+SUCCESS_MARKER = (
+    "✅ ارسال هر سه فایل به Saved Messages با موفقیت انجام شد."
+)
+TARGET_FILE_NAMES = tuple(path.name for path in FILES_TO_UPLOAD)
 
 
 def log_warning(message: str) -> None:
@@ -57,6 +62,147 @@ def decode_session_secret(secret: str) -> bytes:
         raise ValueError("The decoded Rubika session file is empty")
 
     return session_data
+
+
+
+def _to_plain_data(value, seen=None):
+    """Convert Rubpy Update/model objects into ordinary Python containers."""
+    if seen is None:
+        seen = set()
+
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if id(value) in seen:
+        return None
+    seen.add(id(value))
+
+    if isinstance(value, Mapping):
+        return {str(key): _to_plain_data(item, seen) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_to_plain_data(item, seen) for item in value]
+
+    for method_name in ("model_dump", "to_dict", "dict"):
+        method = getattr(value, method_name, None)
+        if callable(method):
+            try:
+                converted = method()
+                if converted is not value:
+                    return _to_plain_data(converted, seen)
+            except Exception:
+                pass
+
+    try:
+        attributes = vars(value)
+    except TypeError:
+        attributes = None
+    if attributes:
+        return {str(key): _to_plain_data(item, seen) for key, item in attributes.items()}
+
+    # Some Rubpy response wrappers expose data through slots/properties.
+    extracted = {}
+    for key in ("data", "updates", "new_message", "message", "text", "time", "status"):
+        try:
+            item = getattr(value, key)
+        except Exception:
+            continue
+        if not callable(item):
+            extracted[key] = _to_plain_data(item, seen)
+    return extracted or str(value)
+
+
+def _parse_message_timestamp(value):
+    """Parse common Rubika timestamp representations into Unix seconds."""
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        timestamp = float(value)
+    except (TypeError, ValueError):
+        if isinstance(value, str):
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                return parsed.timestamp()
+            except ValueError:
+                return None
+        return None
+
+    # Accept milliseconds as well as the usual Unix-seconds value.
+    if timestamp > 10_000_000_000:
+        timestamp /= 1000.0
+    return timestamp
+
+
+def _find_recent_upload_indicators(response, cutoff_epoch: float):
+    """Find recent subscription uploads in a get_messages_updates response.
+
+    The API request itself is restricted to updates after cutoff_epoch. When a
+    message object contains its own timestamp, it is checked again locally.
+    """
+    data = _to_plain_data(response)
+    found = set()
+    text_keys = {"text", "caption", "message_text", "file_name", "filename", "name"}
+    time_keys = {"time", "timestamp", "created_at", "created_time"}
+
+    def walk(node, inherited_time=None):
+        if isinstance(node, dict):
+            current_time = inherited_time
+            for key, value in node.items():
+                if key.lower() in time_keys:
+                    parsed = _parse_message_timestamp(value)
+                    if parsed is not None:
+                        current_time = parsed
+                        break
+
+            is_recent = current_time is None or current_time >= cutoff_epoch
+            if is_recent:
+                for key, value in node.items():
+                    if key.lower() in text_keys and isinstance(value, str):
+                        if SUCCESS_MARKER in value:
+                            found.add("success timestamp message")
+                        for filename in TARGET_FILE_NAMES:
+                            if filename in value:
+                                found.add(filename)
+
+            for value in node.values():
+                walk(value, current_time)
+
+        elif isinstance(node, list):
+            for item in node:
+                walk(item, inherited_time)
+
+    walk(data)
+    return sorted(found)
+
+
+def check_recent_saved_message_upload(client) -> bool:
+    """Return True when an upload appears in Saved Messages within two hours.
+
+    Fail closed: if Rubika history cannot be checked, do not upload. This avoids
+    accidentally sending duplicate batches when the anti-repeat check is down.
+    """
+    now_epoch = datetime.now(timezone.utc).timestamp()
+    cutoff_epoch = now_epoch - UPLOAD_INTERVAL_SECONDS
+
+    print(
+        "Rubika: checking Saved Messages for subscription uploads in the last "
+        "two hours...",
+        flush=True,
+    )
+    response = client.get_messages_updates(TARGET_CHAT, state=int(cutoff_epoch))
+    recent_indicators = _find_recent_upload_indicators(response, cutoff_epoch)
+
+    if recent_indicators:
+        print(
+            "Rubika: a recent subscription upload was found ("
+            + ", ".join(recent_indicators)
+            + "). Skipping this run; GitHub files remain committed.",
+            flush=True,
+        )
+        return True
+
+    print("Rubika: no subscription upload found in the last two hours.", flush=True)
+    return False
 
 
 def get_tehran_timestamp() -> str:
@@ -133,6 +279,17 @@ def upload_files() -> int:
             # Rubpy's synchronous context manager starts the client and closes
             # the connection automatically, matching its documented sync API.
             with RubikaClient(name=str(session_base)) as client:
+                try:
+                    if check_recent_saved_message_upload(client):
+                        return 0
+                except Exception as exc:
+                    log_warning(
+                        "Could not verify the last Rubika upload time. To avoid "
+                        "duplicate sends, this run will skip Rubika upload: "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+                    return 1
+
                 for file_path in FILES_TO_UPLOAD:
                     try:
                         file_size = file_path.stat().st_size
