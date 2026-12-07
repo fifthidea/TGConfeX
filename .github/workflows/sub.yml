@@ -3,11 +3,11 @@ name: Update V2Ray Subscription
 on:
   #schedule:
     #- cron: "*/15 * * * *"
-    
+
     #thanks to githubs cron trigger delay, i switched to cloudflare worker for better reliability of triggering the workflow on time.
     #however, the github cron trigger works (with a delay). uncomment two lines after on: if you want this.
   workflow_dispatch:
-  
+
 concurrency:
   group: update-subscription
   cancel-in-progress: true
@@ -41,6 +41,18 @@ jobs:
           TG_SESSION: ${{ secrets.TG_SESSION }}
         run: |
           python update.py
+
+      - name: Extract NPVT and NPVS subscriptions
+        continue-on-error: true
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+        run: |
+          if [ -f ./Pantegnos ]; then
+            chmod +x ./Pantegnos
+          fi
+          python extract_pantegnos.py
 
       - name: Commit and push if changed
         run: |
