@@ -4,7 +4,6 @@ import ipaddress
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -32,11 +31,11 @@ PANTEGNOS_CHANNELS = {
 }
 
 PANTEGNOS_BINARY = Path(__file__).resolve().parent / "Pantegnos"
-PANTEGNOS_TIMEOUT_SECONDS = 10
+PANTEGNOS_TIMEOUT_SECONDS = 900
 # =========================
 
 SUB_OUTPUT_DIR = Path("sub")
-DECODED_FILE = SUB_OUTPUT_DIR / "decoded.txt"
+DECODED_FILE = SUB_OUTPUT_DIR / "decoded-plaintext.txt"
 DECODED_BASE64_FILE = SUB_OUTPUT_DIR / "decoded-base64.txt"
 STATS_FILE = Path("stats.json")
 
@@ -175,20 +174,22 @@ async def download_npv_files(download_dir: Path) -> list[Path]:
 # Pantegnos execution
 # ---------------------------------------------------------------------
 
-def decode_one_file(encrypted_file: Path) -> tuple[list[str], bool]:
-    """Run Pantegnos for one file so one bad/locked file cannot block the rest."""
+def decode_all_files(encrypted_files: list[Path]) -> tuple[list[str], int]:
+    """Run Pantegnos once for the whole input directory.
+
+    Pantegnos already processes directory entries one by one and continues
+    after ordinary per-file decode errors. A single invocation avoids its
+    five-second end-of-run delay being repeated for every input file.
+    """
     decoded_texts = []
-    produced_text_output = False
+    files_with_text_output = 0
 
-    with tempfile.TemporaryDirectory(prefix="pantegnos-one-") as temporary_root:
-        temporary_root = Path(temporary_root)
-        input_dir = temporary_root / "configs"
-        output_dir = temporary_root / "output"
-        input_dir.mkdir(parents=True, exist_ok=True)
-        output_dir.mkdir(parents=True, exist_ok=True)
+    # All downloaded files are already stored in the same temporary folder.
+    # Use that folder directly as Pantegnos input to avoid copying up to 400 files.
+    input_dir = encrypted_files[0].parent
 
-        copied_input = input_dir / encrypted_file.name
-        shutil.copy2(encrypted_file, copied_input)
+    with tempfile.TemporaryDirectory(prefix="pantegnos-batch-output-") as temporary_output:
+        output_dir = Path(temporary_output)
 
         command = [
             str(PANTEGNOS_BINARY),
@@ -198,6 +199,7 @@ def decode_one_file(encrypted_file: Path) -> tuple[list[str], bool]:
             str(output_dir),
         ]
 
+        stdout_text = ""
         try:
             result = subprocess.run(
                 command,
@@ -210,43 +212,49 @@ def decode_one_file(encrypted_file: Path) -> tuple[list[str], bool]:
                 timeout=PANTEGNOS_TIMEOUT_SECONDS,
                 check=False,
             )
-
+            stdout_text = result.stdout or ""
             if result.returncode != 0:
-                print(
-                    f"Pantegnos: {encrypted_file.name}: decoder exited with "
-                    f"code {result.returncode}"
-                )
-                if result.stdout:
-                    print(result.stdout[-1500:])
-            elif result.stdout:
-                print(f"Pantegnos: {encrypted_file.name}: decoder completed")
+                print(f"Pantegnos: batch decoder exited with code {result.returncode}")
+            else:
+                print("Pantegnos: batch decoder process completed")
 
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             print(
-                f"Pantegnos: {encrypted_file.name}: timed out after "
-                f"{PANTEGNOS_TIMEOUT_SECONDS}s; continuing with next file"
+                f"Pantegnos: batch decoder timed out after "
+                f"{PANTEGNOS_TIMEOUT_SECONDS}s; reading any partial output"
             )
-            return decoded_texts, produced_text_output
+            partial = exc.stdout or ""
+            if isinstance(partial, bytes):
+                partial = partial.decode("utf-8", errors="replace")
+            stdout_text = partial
 
         except OSError as exc:
             print(
-                f"Pantegnos: could not execute binary for {encrypted_file.name}: "
+                f"Pantegnos: could not execute binary: "
                 f"{type(exc).__name__}: {exc}"
             )
-            return decoded_texts, produced_text_output
 
-        # A non-zero exit code does not discard any output the tool may have
-        # successfully produced before encountering an unsupported file.
+        # Keep useful per-file diagnostics without dumping the full banner.
+        for line in stdout_text.splitlines():
+            clean_line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line).strip()
+            if any(marker in clean_line for marker in (
+                "Decrypting:", "[!] Error", "Error reading", "No matching module",
+                "Invalid format", "[+] Saved to:", "All files processed",
+            )):
+                print(f"Pantegnos: {clean_line}")
+
+        # Even if the process timed out or returned non-zero, retain any text
+        # files it managed to create before stopping.
         for output_file in output_dir.rglob("*.txt"):
             try:
                 content = output_file.read_text(encoding="utf-8", errors="replace")
                 if content.strip():
-                    produced_text_output = True
+                    files_with_text_output += 1
                     decoded_texts.append(content)
             except OSError as exc:
                 print(f"Pantegnos: cannot read {output_file}: {exc}")
 
-    return decoded_texts, produced_text_output
+    return decoded_texts, files_with_text_output
 
 
 # ---------------------------------------------------------------------
@@ -494,21 +502,19 @@ def main() -> int:
             if not downloaded_files:
                 status = "no_matching_files"
             else:
-                decoded_texts = []
+                attempted_files = len(downloaded_files)
 
-                for encrypted_file in downloaded_files:
-                    attempted_files += 1
-                    try:
-                        file_texts, produced_output = decode_one_file(encrypted_file)
-                        decoded_texts.extend(file_texts)
-                        if produced_output:
-                            files_with_text_output += 1
-                    except Exception as exc:
-                        # Keep attempting the remaining files even if one crashes.
-                        print(
-                            f"Pantegnos: unexpected error for {encrypted_file.name}: "
-                            f"{type(exc).__name__}: {exc}"
-                        )
+                try:
+                    decoded_texts, files_with_text_output = decode_all_files(downloaded_files)
+                except Exception as exc:
+                    # Pantegnos is optional: unexpected decoder errors must not
+                    # stop the normal subscription workflow.
+                    print(
+                        f"Pantegnos: unexpected batch decoder error: "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+                    decoded_texts = []
+                    files_with_text_output = 0
 
                 for decoded_text in decoded_texts:
                     extracted_configs.extend(extract_configs(decoded_text))
