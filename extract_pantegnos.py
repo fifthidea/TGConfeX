@@ -6,12 +6,16 @@ import os
 import re
 import subprocess
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
+
+import jdatetime
+import pytz
 from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
 
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-from telethon.tl.types import DocumentAttributeFilename
+from telethon.tl.types import DocumentAttributeFilename, InputMessagesFilterDocument
 
 from validator import validate
 
@@ -32,6 +36,7 @@ PANTEGNOS_CHANNELS = {
 
 PANTEGNOS_BINARY = Path(__file__).resolve().parent / "Pantegnos"
 PANTEGNOS_TIMEOUT_SECONDS = 900
+PANTEGNOS_CHANNEL_ACTIVITY_DAYS = 3
 # =========================
 
 SUB_OUTPUT_DIR = Path("sub")
@@ -73,17 +78,21 @@ def safe_filename_part(value: str) -> str:
     return (value or "channel")[:60]
 
 
-async def download_npv_files(download_dir: Path) -> list[Path]:
-    """Download the newest matching document files from the configured channels."""
+async def download_npv_files(download_dir: Path) -> tuple[list[Path], dict]:
+    """Download newest NPV files, skipping channels whose latest file is stale."""
     downloaded_files = []
+    channel_stats = {}
 
     if not PANTEGNOS_CHANNELS:
         print("Pantegnos: no channels configured; skipping Telegram file download")
-        return downloaded_files
+        return downloaded_files, channel_stats
 
     api_id = int(os.environ["TG_API_ID"])
     api_hash = os.environ["TG_API_HASH"]
     session = os.environ["TG_SESSION"]
+
+    tehran = pytz.timezone("Asia/Tehran")
+    cutoff = datetime.now(tehran) - timedelta(days=PANTEGNOS_CHANNEL_ACTIVITY_DAYS)
 
     client = TelegramClient(
         StringSession(session),
@@ -112,14 +121,27 @@ async def download_npv_files(download_dir: Path) -> list[Path]:
 
             channel_name = safe_filename_part(str(channel_ref))
             channel_download_count = 0
+            latest_file_date = None
+            channel_display = str(channel_ref)
 
             try:
                 entity = await client.get_entity(channel_ref)
-                display_name = getattr(entity, "username", None) or getattr(entity, "title", None) or str(channel_ref)
-                print(f"Pantegnos: scanning {display_name} (limit={file_limit})")
+                channel_display = (
+                    getattr(entity, "username", None)
+                    or getattr(entity, "title", None)
+                    or str(channel_ref)
+                )
+                print(
+                    f"Pantegnos: checking {channel_display} "
+                    f"(limit={file_limit}, active_period={PANTEGNOS_CHANNEL_ACTIVITY_DAYS} days)"
+                )
 
-                # iter_messages() returns messages newest-first by default.
-                async for message in client.iter_messages(entity):
+                # Document-only iteration reduces Telegram history scanning.
+                # Messages are returned newest-first.
+                async for message in client.iter_messages(
+                    entity,
+                    filter=InputMessagesFilterDocument,
+                ):
                     if channel_download_count >= file_limit:
                         break
 
@@ -128,37 +150,83 @@ async def download_npv_files(download_dir: Path) -> list[Path]:
 
                     original_name = get_document_filename(message)
                     extension = Path(original_name).suffix.lower()
-
                     if extension not in {".npvt", ".npvs"}:
                         continue
 
-                    destination = download_dir / f"{channel_name}_{message.id}{extension}"
+                    # The first matching attachment is the newest NPV file.
+                    if latest_file_date is None:
+                        latest_file_date = message.date.astimezone(tehran)
+                        active = latest_file_date >= cutoff
+                        channel_stats[channel_display] = {
+                            "active": active,
+                            "last_config": jdatetime.datetime.fromgregorian(
+                                datetime=latest_file_date
+                            ).strftime("%Y/%m/%d %H:%M"),
+                            "files_downloaded": 0,
+                        }
 
+                        if not active:
+                            print(
+                                f"Pantegnos: {channel_display}: INACTIVE "
+                                f"(last file: {channel_stats[channel_display]['last_config']}; "
+                                f"older than {PANTEGNOS_CHANNEL_ACTIVITY_DAYS} days; skipped)"
+                            )
+                            break
+
+                        print(
+                            f"Pantegnos: {channel_display}: ACTIVE "
+                            f"(last file: {channel_stats[channel_display]['last_config']})"
+                        )
+
+                    destination = download_dir / f"{channel_name}_{message.id}{extension}"
                     try:
                         saved_path = await message.download_media(file=str(destination))
                         if not saved_path:
-                            print(f"Pantegnos: download returned no file for {display_name} message {message.id}")
+                            print(
+                                f"Pantegnos: download returned no file for "
+                                f"{channel_display} message {message.id}"
+                            )
                             continue
 
                         saved_file = Path(saved_path)
                         if not saved_file.is_file():
-                            print(f"Pantegnos: downloaded file missing for {display_name} message {message.id}")
+                            print(
+                                f"Pantegnos: downloaded file missing for "
+                                f"{channel_display} message {message.id}"
+                            )
                             continue
 
                         downloaded_files.append(saved_file)
                         channel_download_count += 1
+                        channel_stats[channel_display]["files_downloaded"] = channel_download_count
                         print(f"Pantegnos: downloaded {saved_file.name}")
 
                     except Exception as exc:
                         print(
-                            f"Pantegnos: download failed for {display_name} message {message.id}: "
-                            f"{type(exc).__name__}: {exc}"
+                            f"Pantegnos: download failed for {channel_display} "
+                            f"message {message.id}: {type(exc).__name__}: {exc}"
                         )
 
-                print(f"Pantegnos: {display_name}: downloaded {channel_download_count} file(s)")
+                if latest_file_date is None:
+                    channel_stats[channel_display] = {
+                        "active": False,
+                        "last_config": None,
+                        "files_downloaded": 0,
+                    }
+                    print(f"Pantegnos: {channel_display}: INACTIVE (no .npvt/.npvs files found)")
+                else:
+                    print(
+                        f"Pantegnos: {channel_display}: downloaded "
+                        f"{channel_download_count} file(s)"
+                    )
 
             except Exception as exc:
-                # One inaccessible channel must not prevent processing other channels.
+                channel_stats[channel_display] = {
+                    "active": None,
+                    "last_config": None,
+                    "files_downloaded": channel_download_count,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
                 print(
                     f"Pantegnos: channel {channel_ref!r} failed: "
                     f"{type(exc).__name__}: {exc}"
@@ -167,7 +235,7 @@ async def download_npv_files(download_dir: Path) -> list[Path]:
     finally:
         await client.disconnect()
 
-    return downloaded_files
+    return downloaded_files, channel_stats
 
 
 # ---------------------------------------------------------------------
@@ -479,6 +547,7 @@ def save_stats(stats: dict) -> None:
 
 def main() -> int:
     downloaded_files = []
+    channel_activity_stats = {}
     attempted_files = 0
     files_with_text_output = 0
     extracted_configs = []
@@ -497,7 +566,7 @@ def main() -> int:
             download_dir = Path(temporary_root.name) / "downloads"
             download_dir.mkdir(parents=True, exist_ok=True)
 
-            downloaded_files = asyncio.run(download_npv_files(download_dir))
+            downloaded_files, channel_activity_stats = asyncio.run(download_npv_files(download_dir))
 
             if not downloaded_files:
                 status = "no_matching_files"
@@ -562,6 +631,8 @@ def main() -> int:
         subscriptions["decoded"] = count_existing_configs(DECODED_FILE)
 
         stats["pantegnos"] = {
+            "activity_period_days": PANTEGNOS_CHANNEL_ACTIVITY_DAYS,
+            "channels": channel_activity_stats,
             "status": status,
             "files_downloaded": len(downloaded_files),
             "files_attempted": attempted_files,
