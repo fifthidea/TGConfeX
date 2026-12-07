@@ -134,7 +134,11 @@ def validate_trojan(parts):
     
 def validate_vmess(parts):
     try:
-        data = base64.urlsafe_b64decode(parts.netloc + "===")
+        # Standard VMess Base64 can contain '/', which urlsplit() separates
+        # into netloc and path. Recombine both parts before decoding.
+        payload = (parts.netloc + parts.path) if parts.netloc else parts.path.lstrip("/")
+        padding = "=" * (-len(payload) % 4)
+        data = base64.urlsafe_b64decode(payload + padding)
         obj = json.loads(data)
 
         required = [

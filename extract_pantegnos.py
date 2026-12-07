@@ -11,7 +11,7 @@ from pathlib import Path
 
 import jdatetime
 import pytz
-from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
+from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit, quote
 
 from telethon import TelegramClient
 from telethon.sessions import StringSession
@@ -360,6 +360,579 @@ def extract_configs(text: str) -> list[str]:
     return configs
 
 
+
+# ---------------------------------------------------------------------
+# Raw NPV JSON -> standard share URI conversion
+# ---------------------------------------------------------------------
+# Conversion rules adapted from Kourosh242/open-NPV, src/core/convert.ts.
+# The upstream project is licensed under AGPL-3.0-only; retain attribution
+# and comply with that license when redistributing this adapted code.
+# https://github.com/Kourosh242/open-NPV
+
+NPV_CONFIG_TYPES = {
+    1: "vmess",
+    3: "ss",
+    5: "vless",
+    6: "trojan",
+}
+
+NPV_SUPPORTED_NETWORKS = {
+    "tcp", "raw", "ws", "h2", "http", "grpc", "kcp", "quic",
+    "httpupgrade", "xhttp",
+}
+
+
+def _npv_string(value) -> str:
+    """Match open-NPV's scalar-to-string conversion."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        if isinstance(value, float) and value.is_integer():
+            return str(int(value))
+        return str(value)
+    return ""
+
+
+def _npv_truthy(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return _npv_string(value).lower() in {"true", "1", "yes"}
+
+
+def _npv_encode(value: str) -> str:
+    # JavaScript encodeURIComponent-compatible safe characters.
+    return quote(str(value), safe="-_.!~*'()")
+
+
+def _npv_query(entries: list[tuple[str, str | None]]) -> str:
+    return "&".join(
+        f"{_npv_encode(key)}={_npv_encode(value)}"
+        for key, value in entries
+        if value is not None
+    )
+
+
+def _npv_fragment(name: str) -> str:
+    return f"#{_npv_encode(name)}" if name else ""
+
+
+def _npv_port(value) -> int:
+    text = _npv_string(value).strip()
+    if not re.fullmatch(r"\d+", text):
+        raise ValueError("invalid or missing server port")
+    number = int(text)
+    if not 1 <= number <= 65535:
+        raise ValueError("server port is outside 1-65535")
+    return number
+
+
+def _npv_endpoint(profile: dict) -> tuple[str, int]:
+    host = _npv_string(profile.get("server")).strip()
+    number = 0
+    port_value = profile.get("serverPort") or profile.get("port")
+    if port_value not in (None, ""):
+        number = _npv_port(port_value)
+
+    address = _npv_string(profile.get("address")).strip()
+    if not host:
+        bracket = re.fullmatch(r"\[([^\]]+)\](?::(\d+))?", address)
+        if bracket:
+            host = bracket.group(1)
+            if not number and bracket.group(2):
+                number = _npv_port(bracket.group(2))
+        elif address.count(":") == 1:
+            host, address_port = address.split(":", 1)
+            if not number:
+                number = _npv_port(address_port)
+        else:
+            host = address
+
+    bracket = re.fullmatch(r"\[([^\]]+)\]:(\d+)", host)
+    if bracket:
+        host = bracket.group(1)
+        if not number:
+            number = _npv_port(bracket.group(2))
+    elif host.count(":") == 1:
+        host, host_port = host.split(":", 1)
+        if not number:
+            number = _npv_port(host_port)
+
+    host = host.strip("[]")
+    if not host or re.search(r"[\s/@?#]", host):
+        raise ValueError("server address is invalid")
+    return host, _npv_port(number)
+
+
+def _npv_host_port(host: str, port: int) -> str:
+    return f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+
+
+def _npv_flat_profile(profile: dict, wrapper: dict | None = None) -> str:
+    """Convert one NPV v2rayProfile to a standard share URI.
+
+    The field mapping and parameter order mirror open-NPV's
+    flatConfiguration()/streamEntries()/vmessURI() implementation.
+    """
+    wrapper = wrapper or {}
+    flat = {
+        key: (
+            json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+            if isinstance(value, (dict, list))
+            else _npv_string(value)
+        )
+        for key, value in profile.items()
+    }
+    if wrapper.get("address"):
+        flat["address"] = _npv_string(wrapper.get("address"))
+
+    config_type_text = flat.get("configType", "")
+    config_type = int(config_type_text) if re.fullmatch(r"\d+", config_type_text) else 0
+    protocol = NPV_CONFIG_TYPES.get(config_type)
+    if protocol is None:
+        raise ValueError(f"unsupported configType: {config_type_text or 'missing'}")
+
+    name = (
+        _npv_string(wrapper.get("name"))
+        or flat.get("remarks")
+        or flat.get("name")
+        or "کانفیگ بدون نام"
+    )
+    host, server_port = _npv_endpoint(flat)
+    password = flat.get("password", "")
+    if not password:
+        raise ValueError("profile has no connection ID/password")
+
+    network = (flat.get("network") or "tcp").lower()
+    security = (flat.get("security") or "none").lower()
+    if network not in NPV_SUPPORTED_NETWORKS:
+        raise ValueError(f"unsupported transport: {network}")
+    if security not in {"none", "tls", "reality"}:
+        raise ValueError(f"unsupported security: {security}")
+    if protocol == "vmess" and (security == "reality" or network == "xhttp"):
+        raise ValueError("VMess share links cannot represent REALITY or XHTTP")
+
+    entries: list[tuple[str, str | None]] = [
+        ("type", network),
+        ("security", security),
+    ]
+
+    def add(key: str, value: str | None) -> None:
+        if value is not None and value != "":
+            entries.append((key, value))
+
+    if network == "ws":
+        add("path", flat.get("path"))
+        add("host", flat.get("host"))
+    elif network == "grpc":
+        add("serviceName", flat.get("serviceName"))
+        entries.append(("mode", flat.get("mode") or "gun"))
+        add("authority", flat.get("authority"))
+    elif network == "kcp":
+        add("headerType", flat.get("headerType"))
+        add("seed", flat.get("seed"))
+    elif network == "quic":
+        add("quicSecurity", flat.get("quicSecurity"))
+        add("key", flat.get("key"))
+        add("headerType", flat.get("headerType"))
+    elif network == "httpupgrade":
+        add("path", flat.get("path"))
+        add("host", flat.get("host"))
+    elif network == "xhttp":
+        add("path", flat.get("path"))
+        add("host", flat.get("host"))
+        add("mode", flat.get("xhttpMode") or flat.get("mode"))
+        add("extra", flat.get("xhttpExtra"))
+    elif network in {"tcp", "raw"}:
+        header_type = flat.get("headerType", "")
+        if header_type and header_type != "none":
+            entries.append(("headerType", header_type))
+            add("host", flat.get("host"))
+            add("path", flat.get("path"))
+    elif network in {"http", "h2"}:
+        add("host", flat.get("host"))
+        add("path", flat.get("path"))
+
+    insecure_value = flat.get("tlsAllowInsecure")
+    if insecure_value is None:
+        insecure_value = flat.get("insecure", "false")
+    allow_insecure = _npv_truthy(insecure_value)
+
+    if security == "tls":
+        add("sni", flat.get("sni"))
+        add("fp", flat.get("fingerPrint") or flat.get("fingerprint"))
+        add("alpn", flat.get("alpn"))
+        if allow_insecure:
+            entries.append(("allowInsecure", "1"))
+        add("ech", flat.get("ech"))
+        add("pcs", flat.get("pcs"))
+        add("vcn", flat.get("vcn"))
+
+    if security == "reality":
+        public_key = flat.get("publicKey", "")
+        if not public_key:
+            raise ValueError("REALITY profile has no public key")
+        add("sni", flat.get("sni"))
+        add("fp", flat.get("fingerPrint") or flat.get("fingerprint"))
+        entries.append(("pbk", public_key))
+        # An explicitly empty shortId is meaningful and must be retained.
+        if "shortId" in flat:
+            entries.append(("sid", flat["shortId"]))
+        add("spx", flat.get("spiderX"))
+        add("pqv", flat.get("pqv") or flat.get("mldsa65Verify"))
+
+    add("fm", flat.get("fm") or flat.get("finalmask"))
+    endpoint = _npv_host_port(host, server_port)
+    query = _npv_query(entries)
+    fragment = _npv_fragment(name)
+
+    if protocol == "vless":
+        entries.append(("encryption", flat.get("encryption") or flat.get("method") or "none"))
+        if flat.get("flow"):
+            entries.append(("flow", flat["flow"]))
+        return (
+            f"vless://{_npv_encode(password)}@{endpoint}?"
+            f"{_npv_query(entries)}{fragment}"
+        )
+
+    if protocol == "trojan":
+        return f"trojan://{_npv_encode(password)}@{endpoint}?{query}{fragment}"
+
+    if protocol == "vmess":
+        header_type = flat.get("headerType") or "none"
+        path = flat.get("path") or ""
+        transport_host = flat.get("host") or ""
+        if network == "kcp":
+            path = path or flat.get("seed") or ""
+        if network == "grpc":
+            header_type = flat.get("mode") or "gun"
+            path = path or flat.get("serviceName") or ""
+            transport_host = transport_host or flat.get("authority") or ""
+        if ((network in {"tcp", "raw"} and header_type == "none") or network == "quic"):
+            path = ""
+            transport_host = ""
+
+        alter_id_text = flat.get("alterId", "0")
+        alter_id = int(alter_id_text) if re.fullmatch(r"\d+", alter_id_text) else 0
+        payload = {
+            "v": "2",
+            "ps": name,
+            "add": host,
+            "port": str(server_port),
+            "id": password,
+            "aid": str(alter_id),
+            "scy": flat.get("method") or "auto",
+            "net": network,
+            "type": header_type,
+            "host": transport_host,
+            "path": path,
+            "tls": "tls" if flat.get("security") == "tls" else "",
+            "sni": flat.get("sni") or "",
+            "fp": flat.get("fingerPrint") or flat.get("fingerprint") or "",
+            "alpn": flat.get("alpn") or "",
+        }
+        if flat.get("security") == "tls" and allow_insecure:
+            payload["insecure"] = "1"
+        encoded = base64.b64encode(
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+        return f"vmess://{encoded}"
+
+    # Shadowsocks share links cannot represent additional stream/security settings.
+    method = flat.get("method", "")
+    if not method or ":" in method:
+        raise ValueError("Shadowsocks encryption method is invalid")
+    if flat.get("network") or flat.get("security"):
+        raise ValueError("Shadowsocks share links cannot represent transport/security settings")
+    userinfo = base64.urlsafe_b64encode(f"{method}:{password}".encode("utf-8")).decode("ascii").rstrip("=")
+    return f"ss://{userinfo}@{endpoint}{fragment}"
+
+
+
+def _npv_header_host(headers) -> str:
+    if not isinstance(headers, dict):
+        return ""
+    for key, value in headers.items():
+        if str(key).lower() == "host":
+            if isinstance(value, list):
+                return _npv_string(value[0]) if value else ""
+            return _npv_string(value)
+    return ""
+
+
+def _npv_outbound_to_uri(outbound: dict, root: dict, index: int) -> str | None:
+    """Convert one supported Xray outbound using open-NPV's field mapping."""
+    protocol = _npv_string(outbound.get("protocol")).lower()
+    passthrough = {"freedom", "blackhole", "dns", "loopback", ""}
+    if protocol in passthrough:
+        return None
+
+    protocol_types = {"vless": 5, "vmess": 1, "trojan": 6, "shadowsocks": 3}
+    if protocol not in protocol_types:
+        raise ValueError(f"unsupported outbound protocol: {protocol}")
+
+    all_outbounds = root.get("outbounds")
+    count = sum(
+        1 for item in all_outbounds
+        if isinstance(item, dict) and _npv_string(item.get("protocol")).lower() not in passthrough
+    ) if isinstance(all_outbounds, list) else 1
+    tag = _npv_string(outbound.get("tag"))
+    name = _npv_string(root.get("remarks")) or tag or "کانفیگ"
+    if count > 1:
+        name += f" · {tag or index + 1}"
+
+    settings = outbound.get("settings") if isinstance(outbound.get("settings"), dict) else {}
+    stream = outbound.get("streamSettings") if isinstance(outbound.get("streamSettings"), dict) else {}
+    profile = {
+        "configType": str(protocol_types[protocol]),
+        "network": _npv_string(stream.get("network")),
+        "security": _npv_string(stream.get("security")),
+    }
+
+    mux = outbound.get("mux")
+    if isinstance(mux, dict) and _npv_truthy(mux.get("enabled")):
+        raise ValueError("enabled mux cannot be represented in a share URI")
+    if isinstance(outbound.get("proxySettings"), dict):
+        raise ValueError("proxySettings cannot be represented in a share URI")
+    if isinstance(stream.get("sockopt"), dict) or isinstance(stream.get("finalmask"), dict):
+        raise ValueError("sockopt/finalmask cannot be represented in a share URI")
+
+    if protocol in {"vless", "vmess"}:
+        servers = settings.get("vnext") if isinstance(settings.get("vnext"), list) else []
+        servers = [item for item in servers if isinstance(item, dict)]
+        if len(servers) != 1:
+            raise ValueError("outbound must contain exactly one vnext server")
+        server = servers[0]
+        users = server.get("users") if isinstance(server.get("users"), list) else []
+        users = [item for item in users if isinstance(item, dict)]
+        if len(users) != 1:
+            raise ValueError("outbound must contain exactly one user")
+        user = users[0]
+        profile.update({
+            "server": _npv_string(server.get("address")),
+            "serverPort": _npv_string(server.get("port")),
+            "password": _npv_string(user.get("id")),
+            "flow": _npv_string(user.get("flow")),
+            "method": _npv_string(user.get("encryption" if protocol == "vless" else "security")),
+            "alterId": _npv_string(user.get("alterId")),
+        })
+    else:
+        servers = settings.get("servers") if isinstance(settings.get("servers"), list) else []
+        servers = [item for item in servers if isinstance(item, dict)]
+        if len(servers) != 1:
+            raise ValueError("outbound must contain exactly one server")
+        server = servers[0]
+        profile.update({
+            "server": _npv_string(server.get("address")),
+            "serverPort": _npv_string(server.get("port")),
+            "password": _npv_string(server.get("password")),
+            "method": _npv_string(server.get("method")),
+            "flow": _npv_string(server.get("flow")),
+        })
+        if protocol == "shadowsocks" and (
+            _npv_string(server.get("plugin")) or _npv_truthy(server.get("uot"))
+        ):
+            raise ValueError("Shadowsocks plugin/UoT cannot be represented in a share URI")
+
+    tls = stream.get("tlsSettings") if isinstance(stream.get("tlsSettings"), dict) else {}
+    reality = stream.get("realitySettings") if isinstance(stream.get("realitySettings"), dict) else {}
+    profile.update({
+        "sni": _npv_string(tls.get("serverName") if tls.get("serverName") is not None else reality.get("serverName")),
+        "fingerPrint": _npv_string(tls.get("fingerprint") if tls.get("fingerprint") is not None else reality.get("fingerprint")),
+        "alpn": ",".join(_npv_string(item) for item in tls.get("alpn", [])) if isinstance(tls.get("alpn"), list) else _npv_string(tls.get("alpn")),
+        "tlsAllowInsecure": _npv_string(tls.get("allowInsecure")),
+        "publicKey": _npv_string(reality.get("publicKey")),
+        "shortId": _npv_string(reality.get("shortId")),
+        "spiderX": _npv_string(reality.get("spiderX")),
+        "mldsa65Verify": _npv_string(reality.get("mldsa65Verify")),
+        "ech": _npv_string(tls.get("echConfigList")),
+        "pcs": _npv_string(tls.get("pinnedPeerCertSha256")),
+        "vcn": _npv_string(tls.get("verifyPeerCertByName")),
+    })
+
+    network = profile["network"]
+    if network == "ws":
+        ws = stream.get("wsSettings") if isinstance(stream.get("wsSettings"), dict) else {}
+        profile["path"] = _npv_string(ws.get("path"))
+        profile["host"] = _npv_string(ws.get("host")) or _npv_header_host(ws.get("headers"))
+    elif network == "grpc":
+        grpc = stream.get("grpcSettings") if isinstance(stream.get("grpcSettings"), dict) else {}
+        profile["serviceName"] = _npv_string(grpc.get("serviceName"))
+        profile["authority"] = _npv_string(grpc.get("authority"))
+        profile["mode"] = "multi" if _npv_truthy(grpc.get("multiMode")) else "gun"
+    elif network == "kcp":
+        kcp = stream.get("kcpSettings") if isinstance(stream.get("kcpSettings"), dict) else {}
+        header = kcp.get("header") if isinstance(kcp.get("header"), dict) else {}
+        profile["seed"] = _npv_string(kcp.get("seed"))
+        profile["headerType"] = _npv_string(header.get("type"))
+    elif network == "quic":
+        quic = stream.get("quicSettings") if isinstance(stream.get("quicSettings"), dict) else {}
+        header = quic.get("header") if isinstance(quic.get("header"), dict) else {}
+        profile["quicSecurity"] = _npv_string(quic.get("security"))
+        profile["key"] = _npv_string(quic.get("key"))
+        profile["headerType"] = _npv_string(header.get("type"))
+    elif network == "httpupgrade":
+        upgrade = stream.get("httpupgradeSettings") if isinstance(stream.get("httpupgradeSettings"), dict) else {}
+        profile["path"] = _npv_string(upgrade.get("path"))
+        profile["host"] = _npv_string(upgrade.get("host"))
+    elif network == "xhttp":
+        xhttp = stream.get("xhttpSettings") if isinstance(stream.get("xhttpSettings"), dict) else {}
+        profile["path"] = _npv_string(xhttp.get("path"))
+        profile["host"] = _npv_string(xhttp.get("host"))
+        profile["mode"] = _npv_string(xhttp.get("mode"))
+        extra = xhttp.get("extra")
+        profile["xhttpExtra"] = json.dumps(extra, ensure_ascii=False, separators=(",", ":")) if isinstance(extra, dict) else ""
+    elif network in {"tcp", "raw"}:
+        raw_settings = stream.get("rawSettings") if isinstance(stream.get("rawSettings"), dict) else stream.get("tcpSettings") if isinstance(stream.get("tcpSettings"), dict) else {}
+        header = raw_settings.get("header") if isinstance(raw_settings.get("header"), dict) else {}
+        profile["headerType"] = _npv_string(header.get("type"))
+        request = header.get("request") if isinstance(header.get("request"), dict) else {}
+        paths = request.get("path") if isinstance(request.get("path"), list) else []
+        if len(paths) > 1:
+            raise ValueError("multiple TCP header paths cannot be represented in a share URI")
+        profile["path"] = _npv_string(paths[0]) if paths else ""
+        profile["host"] = _npv_header_host(request.get("headers"))
+    elif network in {"http", "h2"}:
+        http = stream.get("httpSettings") if isinstance(stream.get("httpSettings"), dict) else {}
+        hosts = http.get("host") if isinstance(http.get("host"), list) else []
+        if len(hosts) > 1:
+            raise ValueError("multiple HTTP hosts cannot be represented in a share URI")
+        profile["host"] = _npv_string(hosts[0]) if hosts else ""
+        profile["path"] = _npv_string(http.get("path"))
+        profile["headerType"] = "none"
+
+    return _npv_flat_profile(profile, {"name": name})
+
+def extract_raw_json_configs(text: str) -> tuple[list[str], dict[str, int]]:
+    """Find NPV JSON blocks in decoded text and convert supported profiles."""
+    stats = {
+        "json_blocks_found": 0,
+        "json_profiles_found": 0,
+        "json_configs_converted": 0,
+        "json_configs_unsupported": 0,
+    }
+    if not text:
+        return [], stats
+
+    text = text.lstrip("\ufeff")
+    decoder = json.JSONDecoder()
+    roots = []
+    position = 0
+
+    # A decoded .txt can contain a JSON array/object surrounded by log text,
+    # or several independent JSON blocks. raw_decode lets us find each block
+    # without requiring the entire file to be valid JSON.
+    while position < len(text):
+        candidates = [index for index in (text.find("{", position), text.find("[", position)) if index >= 0]
+        if not candidates:
+            break
+        start = min(candidates)
+        try:
+            value, end = decoder.raw_decode(text, start)
+        except (json.JSONDecodeError, RecursionError):
+            position = start + 1
+            continue
+        roots.append(value)
+        stats["json_blocks_found"] += 1
+        position = end
+
+    converted = []
+    for root in roots:
+        stack = [root]
+        visited = 0
+        while stack:
+            value = stack.pop()
+            visited += 1
+            if visited > 50000:
+                break
+
+            if isinstance(value, list):
+                stack.extend(reversed(value))
+                continue
+            if not isinstance(value, dict):
+                continue
+
+            # Ignore NPV lock-policy metadata; it is not a connection profile.
+            has_lock_metadata = (
+                "isLocked" in value or "blockRootedAndJailbroken" in value
+            ) and not any(
+                key in value
+                for key in ("v2rayProfile", "outbounds", "configType", "sshConfig", "v2rayJson")
+            )
+            if has_lock_metadata:
+                continue
+
+            outbounds = value.get("outbounds")
+            if isinstance(outbounds, list):
+                for index, outbound in enumerate(outbounds):
+                    if not isinstance(outbound, dict):
+                        continue
+                    try:
+                        uri = _npv_outbound_to_uri(outbound, value, index)
+                    except Exception as exc:
+                        if _npv_string(outbound.get("protocol")).lower() not in {"freedom", "blackhole", "dns", "loopback", ""}:
+                            stats["json_profiles_found"] += 1
+                            stats["json_configs_unsupported"] += 1
+                            print(f"Pantegnos: raw JSON outbound skipped: {type(exc).__name__}: {exc}")
+                    else:
+                        if uri:
+                            stats["json_profiles_found"] += 1
+                            converted.append(uri)
+                            stats["json_configs_converted"] += 1
+                continue
+
+            profile = value.get("v2rayProfile")
+            if isinstance(profile, dict):
+                stats["json_profiles_found"] += 1
+                try:
+                    uri = _npv_flat_profile(profile, value)
+                except Exception as exc:
+                    stats["json_configs_unsupported"] += 1
+                    print(f"Pantegnos: raw JSON profile skipped: {type(exc).__name__}: {exc}")
+                else:
+                    converted.append(uri)
+                    stats["json_configs_converted"] += 1
+
+                # Continue into other nested objects, but do not process the
+                # same v2rayProfile/name/address fields a second time.
+                children = [
+                    child for key, child in value.items()
+                    if key not in {"v2rayProfile", "name", "address"}
+                    and isinstance(child, (dict, list))
+                ]
+                stack.extend(reversed(children))
+                continue
+
+            if "configType" in value and ("server" in value or "password" in value):
+                stats["json_profiles_found"] += 1
+                try:
+                    uri = _npv_flat_profile(value, value)
+                except Exception as exc:
+                    stats["json_configs_unsupported"] += 1
+                    print(f"Pantegnos: raw JSON profile skipped: {type(exc).__name__}: {exc}")
+                else:
+                    converted.append(uri)
+                    stats["json_configs_converted"] += 1
+                continue
+
+            # Some NPV exports embed a JSON document in v2rayJson.
+            embedded = value.get("v2rayJson")
+            if isinstance(embedded, dict):
+                stack.append(embedded)
+                continue
+            elif isinstance(embedded, str) and embedded.lstrip().startswith(("{", "[")):
+                try:
+                    stack.append(json.loads(embedded))
+                except (json.JSONDecodeError, RecursionError):
+                    pass
+                continue
+
+            children = [child for child in value.values() if isinstance(child, (dict, list))]
+            stack.extend(reversed(children))
+
+    return converted, stats
+
 def normalize_host_address(host: str) -> str:
     host = host.strip().lower().rstrip(".")
 
@@ -407,7 +980,7 @@ def normalize_config(config: str) -> str:
 
     if scheme == "vmess":
         try:
-            payload = parts.netloc or parts.path.lstrip("/")
+            payload = (parts.netloc + parts.path) if parts.netloc else parts.path.lstrip("/")
             padding = "=" * (-len(payload) % 4)
             decoded = base64.urlsafe_b64decode(payload + padding)
             obj = json.loads(decoded.decode("utf-8"))
@@ -553,6 +1126,12 @@ def main() -> int:
     extracted_configs = []
     validated_configs = []
     unique_configs = []
+    json_conversion_stats = {
+        "json_blocks_found": 0,
+        "json_profiles_found": 0,
+        "json_configs_converted": 0,
+        "json_configs_unsupported": 0,
+    }
     status = "failed"
     error_message = None
 
@@ -586,7 +1165,13 @@ def main() -> int:
                     files_with_text_output = 0
 
                 for decoded_text in decoded_texts:
+                    # First collect ordinary share links, then parse any raw
+                    # NPV JSON profiles and convert them to standard URIs.
                     extracted_configs.extend(extract_configs(decoded_text))
+                    json_configs, current_json_stats = extract_raw_json_configs(decoded_text)
+                    extracted_configs.extend(json_configs)
+                    for key, value in current_json_stats.items():
+                        json_conversion_stats[key] += value
 
                 validated_configs = [
                     config for config in extracted_configs
@@ -638,6 +1223,7 @@ def main() -> int:
             "files_attempted": attempted_files,
             "files_with_txt_output": files_with_text_output,
             "configs_extracted": len(extracted_configs),
+            "raw_json": json_conversion_stats,
             "configs_valid": len(validated_configs),
             "configs_unique": len(unique_configs),
         }
