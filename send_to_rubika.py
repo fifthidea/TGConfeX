@@ -80,9 +80,9 @@ def get_tehran_timestamp() -> str:
 
     time_text = tehran_now.strftime("%H:%M:%S")
     return (
-        "✅ ارسال هر سه فایل اشتراک به Saved Messages روبیکا با موفقیت انجام شد.\n"
+        "✅ ارسال هر سه فایل به Saved Messages با موفقیت انجام شد.\n"
         f"📅 تاریخ: {date_text}\n"
-        f"🕒 ساعت: {time_text} (به وقت تهران)"
+        f"🕒 ساعت: {time_text}"
     )
 
 
