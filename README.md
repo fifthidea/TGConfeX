@@ -1,21 +1,66 @@
 # Telegram V2Ray Subscription Generator
-Automatically builds V2Ray subscriptions from one or more public/private Telegram channels/groups using **Telethon** and GitHub Actions.
 
-Every 15 minutes, the workflow fetches configurations from each configured Telegram channel/group using Telethon. Depending on the selected `LIMIT_MODE`, it can scan a fixed number of messages, stop after collecting a target number of extracted configs, or stop after collecting a target number of unique valid configs.
+[English](README.md) | [فارسی](README.fa.md)
 
-Extracted proxy configs are validated, deduplicated, filtered, and then used to generate both per-channel and merged subscriptions. Channels inactive for the configured period are automatically excluded from merged subscriptions until they publish new configs again.
+Automatically builds V2Ray/Xray subscription files in base64 and plaintext from Telegram channels and groups with GitHub Actions. It also supports decoding encrypted `.npvt` and `.npvs` files through [Pantegnos](https://github.com/FrontierTM/Pantegnos), converting raw NPV JSON profiles into standard share links, and optionally mirroring selected Base64 subscription files to the account owner's Rubika **Saved Messages**.
+
+> This project collects and republishes proxy configurations every 15 minutes.
 
 ---
 
-#  Supported Protocols
+## Features
 
-The extractor currently supports the following proxy protocols:
+- Collects share links from configured Telegram channels and groups using Telethon.
+- Supports message-count, extracted-config-count, and unique-config-count collection modes.
+- Validates VLESS, VMess, and Trojan links; other supported URI schemes are passed through.
+- Deduplicates configurations within each channel and again across the merged subscription.
+- Excludes inactive Telegram channels from merged subscriptions after the configured activity period.
+- Classifies Iranian-related configurations using server, host, SNI, DNS results, and Iranian IP ranges.
+- Builds ECHLess variants by removing only the `ech` query parameter and deduplicating again.
+- Downloads `.npvt` and `.npvs` files from separately configured Telegram channels and runs Pantegnos on the batch.
+- Extracts both ordinary share links and raw JSON from decoded text. Supported raw JSON profiles are converted to standard VLESS, VMess, Shadowsocks, or Trojan URIs.
+- Optionally uploads only three selected Base64 files to Rubika Saved Messages, with a two-hour repeat guard to avoid getting flagged.
+- Commits generated files to GitHub before attempting the optional Rubika upload. Rubika failures do not undo the GitHub commit.
 
-`vless://`, `vmess://`, `trojan://`, `ss://`, `ssr://`, `hy2://`, `hysteria://` and `tuic://`
+## Workflow overview
 
-# Validation `(validator.py)`
+The GitHub Actions workflow (`.github/workflows/sub.yml`) runs these stages:
 
-Every extracted configuration is validated after deduplication. The validator checks only the minimum fields required for V2Ray-compatible clients to parse a configuration.
+1. **Generate subscriptions** — `update.py` fetches messages, extracts links, validates/deduplicates them, applies the Iranian filter, and writes subscription files.
+2. **Decode NPV files** — `extract_pantegnos.py` downloads recent `.npvt`/`.npvs` attachments from `PANTEGNOS_CHANNELS`, runs the `Pantegnos` binary once for the downloaded batch, extracts links and raw JSON, converts supported JSON profiles, validates/deduplicates the resulting links, and updates the decoded subscription files. This is an optional stage (`continue-on-error` in the workflow).
+3. **Commit and push** — generated subscription files, channel files, statistics, and the DNS cache are committed to the repository if they changed.
+4. **Optional Rubika mirror** — `send_to_rubika.py` runs only after the generation and commit steps succeed. It is also marked `continue-on-error`; a Rubika problem cannot prevent the already-completed GitHub commit.
+
+The workflow currently has `workflow_dispatch` enabled. Its built-in 15-minute schedule is commented out; the recommended scheduling method is a Cloudflare Worker (see [Scheduling](#scheduling)).
+
+## Repository layout
+
+```text
+.
+├── .github/workflows/sub.yml   # GitHub Actions workflow
+├── Pantegnos                   # Linux x86-64 Pantegnos executable
+├── update.py                   # Telegram text/link collection and subscriptions
+├── validator.py                # Structural validation and VMess parsing
+├── extract_pantegnos.py        # NPVT/NPVS download, decode, JSON conversion
+├── send_to_rubika.py           # Optional Rubika Saved Messages uploader
+├── rubika-login.py             # Local interactive Rubika session creator
+├── ir-range.txt                # Fallback Iranian IP ranges
+├── channels/                   # Per-channel validated subscriptions (generated)
+├── sub/                        # Merged subscriptions (generated)
+├── stats.json                  # Run and channel statistics (generated)
+├── dns_cache.json              # Cached DNS classification results (generated)
+├── LICENSE
+└── THIRD-PARTY-NOTICES.md
+```
+## Supported URI schemes
+
+The link extractor recognises:
+
+`vless://`, `vmess://`, `trojan://`, `ss://`, `ssr://`, `hy2://`, `hysteria://`, and `tuic://`.
+
+`validator.py` performs structural checks for **VLESS**, **VMess**, and **Trojan**. The other recognised schemes are passed through without the same level of structural validation. Validation does not test whether a server is online or whether its credentials still work.
+
+# Validation
 
 > Currently only **VLESS**, **VMess**, and **Trojan** are validated, as they make up the vast majority of extracted nodes. All other protocols are passed through.
 
@@ -27,7 +72,7 @@ Every extracted configuration is validated after deduplication. The validator ch
 
 Configurations missing any required field are discarded.
 
-The validator is intentionally conservative. It only rejects configurations that are **guaranteed to be structurally invalid**.
+The validator only rejects configurations that are **guaranteed to be structurally invalid**.
 
 It does **not** validate optional fields such as `host`, `path`, `sni`, `flow`, `fp`, or `sid`, nor does it check whether servers are online. This minimizes false positives and avoids discarding potentially working configurations.
 
@@ -39,6 +84,7 @@ Deduplication happens in multiple stages:
 - **Global:** all channels are merged and deduplicated again before generating the combined subscriptions.
 - **On Extraction** if `LIMIT_MODE = "UNIQUE"`
 - **After Removing ECH Parameter** to avoid same configs that only differ in ech parameter (only in ECHLess variant)
+- **After extracting configs in NPVT/NPVS Files** to avoid duplicates.
 
 ## Duplicate detection
 
@@ -51,6 +97,8 @@ The following differences are **ignored**:
 * `security=` and `security=none` is treated as same.
 * `path=/` and no `path` query parameter is treated as same. (this is only true for configs that are VLESS and `type=tcp` + `headerType=http`)
 * if `encryption=none` and also `type=tcp`, then they don't matter if those query parameters are included in config uri or not.
+
+The original URI is retained for output; normalization is used to compare identities.
 
 For example, these two configs are considered identical:
 
@@ -78,155 +126,132 @@ vless://...&security=reality#Server F
 ```
 ---
 
-##  Generated Files
+## Iranian configuration filter
 
-| File                       | Description                                                                         |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `sub/*-base64.txt`         | Configs from merge pool encoded in base64                                           |
-| `sub/*-plaintext.txt`      | Configs from merge pool in plaintext                                                |
-| `channels/*.txt`           | Validated and deduplicated configs collected from that channel.                     |
-| `stats.json`               | Update time, subscription sizes, per-channel statistics and activity information.   |
-| `sub/sub-full-*.txt`       | includes all configs from merge pool. also there is an ECHLess variant where included configs does not have `ech` parameter. All other parameters remain unchanged.|
-| `sub/ir-*.txt`             | includes configs from merge pool, where `server`, `host`, or `sni` is an Iranian IP, a domain resolving to an Iranian IP, or a `.ir` domain. atleast one condition has to match for a config to be included in `ir.txt` also there is an ECHLess variant where included configs does not have `ech` parameter. All other parameters remain unchanged.|
-| `sub/ir-actual.txt`        | includes configs from merge pool,, where only `server` is an Iranian IP, a domain resolving to an Iranian IP, or a `.ir` domain. atleast one condition has to match for a config to be included in `ir-actual.txt`   |
+A configuration is included in `ir-*.txt` when at least one of these fields matches an Iranian destination:
 
+- `server` is an Iranian IPv4/IPv6 address, a domain that resolves to an Iranian IPv4 address, or a `.ir` domain.
+- `host` matches the same conditions.
+- `sni` matches the same conditions.
 
+`ir-actual-*.txt` uses only the `server` field. Direct IPv4 and IPv6 addresses are checked against the loaded Iranian ranges. DNS classification currently uses A records (IPv4), and successful DNS results are stored in `dns_cache.json` for 30 days.
 
-### `stats.json`
+Iranian IP ranges are loaded in this order: RIPE NCC, IPDeny, then the local `ir-range.txt` fallback if the remote sources fail. Keep `ir-range.txt` in the repository so the fallback is available.
 
-Contains the update time, subscription sizes, and active status of every channel included in the merged subscriptions.
+## Generated files
 
-Example:
-```json
-{
-    "updated": "1405/04/13 09:02",
-    "subscriptions": {
-        "sub-full": 1871,
-        "ir": 271,
-        "ir-actual": 149
-    },
-    "channels": {
-        "ConfigsHUB2": {
-            "configs": 971,
-            "active": true,
-            "last_config": "1405/04/13 09:02"
-        }
-    }
-}
-```
+All generated subscriptions are written under `sub/`:
 
-### `sub/ir.txt`
+| File | Description |
+|---|---|
+| `sub-full-plaintext.txt` | All active-channel configurations in plaintext |
+| `sub-full-base64.txt` | Base64 version of the full merged subscription |
+| `sub-full-echless-plaintext.txt` | Full subscription without the `ech` parameter |
+| `sub-full-echless-base64.txt` | Base64 ECHLess full subscription |
+| `ir-plaintext.txt` / `ir-base64.txt` | Iranian-related configurations, plaintext/Base64 |
+| `ir-echless-plaintext.txt` / `ir-echless-base64.txt` | Iranian-related ECHLess subscription |
+| `ir-actual-plaintext.txt` / `ir-actual-base64.txt` | Configurations whose `server` field itself matches the Iranian filter |
+| `decoded-plaintext.txt` | Unique valid links extracted from Pantegnos output |
+| `decoded-base64.txt` | Base64 version of the Pantegnos decoded subscription |
 
-A config is included after validation and deduplication in `sub/ir.txt` if at least one of these is true:
+`channels/*.txt` contains the validated and deduplicated output for each configured text channel. `stats.json` records update time, subscription counts, channel activity, Iranian IP-range source, and Pantegnos extraction/JSON-conversion statistics. `dns_cache.json` stores cached DNS classification results.
 
-**`server` parameter**
-- `server` is an Iranian IPv4 or IPv6 address.
-- `server` is a domain that resolves to at least one Iranian IPv4 or IPv6 address.
-- `server` is a domain ending in `.ir`.
+ECHLess files remove the `ech` query parameter only. Other URI parameters are preserved.
 
-**`host` parameter**
-- `host` is an Iranian IPv4 or IPv6 address.
-- `host` is a domain that resolves to at least one Iranian IPv4 or IPv6 address.
-- `host` is a domain ending in `.ir`.
-
-**`sni` parameter**
-- `sni` is an Iranian IPv4 or IPv6 address.
-- `sni` is a domain that resolves to at least one Iranian IPv4 or IPv6 address.
-- `sni` is a domain ending in `.ir`.
-
-> For `sub/ir-actual.txt`, only atleast one condition for the `server` parameter should be met.
-
-> DNS lookups currently use only `A` records (IPv4). Direct IPv4 and IPv6 addresses inside configurations are both checked against Iranian IP ranges.
-
-> nslookup results are stored in `dns_cache.json` for future runs (with expiry date of 30 days).
+Pantegnos does not overwrite the previous `decoded-*.txt` files when a run produces no unique valid decoded links. This preserves the last successful decoded subscription. Check `stats.json` (`pantegnos.status`, `pantegnos.raw_json`, and the per-channel statistics) to distinguish a fresh update from a retained previous output.
 
 ---
 
-#### `ir-range.txt`
+# Configuration
 
-Contains IR IP-Ranges in CIDR format \
-Used as a fallback if RIPE and IPDeny fail to fetch IR IP-Ranges. \
-Downloaded from: https://www.ip2location.com/free/visitor-blocker 
+## Configuration: Telegram text channels and groups
 
-Last update: **07 Jul 2026 13:41:41 GMT**
+Edit the `CHANNELS` dictionary in `update.py`:
 
----
-
-##  Configuration
-
-Telegram channels and groups are configured in `update.py`.
-
-Example:
 ```python
 CHANNELS = {
-    "ConfigsHUB2": {"limit": 1600, "name": "CFGHB2"},
-    "TheFreeConfigs": 300,
-    -1001234567890: {"limit": 1000, "name": "Private backup"},
-    -1009876543210: 500
+    "PublicChannel": {"limit": 1800, "name": "PublicChannel"},
+    -1001234567890: {"limit": 500, "name": "Private backup"},
+    "AnotherChannel": 300,
 }
 
 CHANNEL_ACTIVITY_DAYS = 3
-DNS_WORKERS = 32
-MAX_FILENAME_LENGTH = 100
-LIMIT_MODE = "CONFIGS"         # MESSAGES or CONFIGS or UNIQUE
-CONFIGS_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION = 2000
-UNIQUE_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION = 4000
-DNS_CACHE_TTL = 30 * 24 * 60 * 60   # 30 days
-CHANNEL_WORKERS = 3
+LIMIT_MODE = "UNIQUE"  # MESSAGES, CONFIGS, or UNIQUE
 ```
 
-Both Usernames and Numeric IDs are accepted for channels and groups (e.g. `"ConfigsHUB2"`,`-1001234567890`). (Required)
+Channel keys can be public usernames or numeric Telegram IDs. For a private channel/group, the Telegram account represented by `TG_SESSION` must already be a member. `limit` is required for every entry.
 
-> When using a numeric ID for a private channel or group, the Telegram account associated with TG_SESSION must already be a member of that chat. Otherwise, Telethon cannot access its messages.
+- The optional `name` value controls the output filename under `channels/`. If omitted, the public username or numeric ID is used. Names are sanitized before being used as filenames.
+- `MESSAGES`: `limit` is the number of recent Telegram messages scanned.
+- `CONFIGS`: `limit` is the number of extracted URI links to collect. Scanning stops at `CONFIGS_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` messages if the target is not reached.
+- `UNIQUE`: `limit` is the number of unique extracted links to collect. Scanning stops at `UNIQUE_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` messages if the target is not reached. The final count can be lower after validation removes invalid links.
 
-When `LIMIT_MODE` is set to `MESSAGES`, `"limit"` value represents the number of recent Telegram messages to scan for configs.
+`CHANNEL_ACTIVITY_DAYS` controls whether a text channel is included in merged subscriptions. A channel is active when a recent message (within this many days) contains at least one URI matching the extractor's supported schemes. The activity timestamp is based on link extraction, before structural validation. Inactive channels are excluded from the merged pool but still receive their own per-channel output file. A channel becomes active again automatically after a new matching link is posted.
 
-When `LIMIT_MODE` is set to `CONFIGS`, `"limit"` value represents the number of extracted recent configs to collect before stopping.
+Other `update.py` settings include:
 
-`CONFIGS_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` prevents endless scanning on inactive or low-volume channels. this is used for `LIMIT_MODE = "CONFIGS"`. It means Stop scanning after `x` messages even if `y` configs have not been found.
+| Setting | Purpose |
+|---|---|
+| `CONFIGS_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` | Maximum messages scanned in `CONFIGS` mode |
+| `UNIQUE_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` | Maximum messages scanned in `UNIQUE` mode |
+| `CHANNEL_WORKERS` | Concurrent Telegram channel workers; very high values may cause Telegram FloodWaits |
+| `DNS_WORKERS` | Concurrent DNS classification workers |
+| `DNS_CACHE_TTL` | DNS cache lifetime; currently 30 days |
+| `MAX_FILENAME_LENGTH` | Maximum generated channel filename length |
 
-When `LIMIT_MODE` is set to `UNIQUE`, `"limit"` value represents the number of recent unique configs to collect (not duplicate).
+## Configuration: Pantegnos - Decode encrypted `.npvt` and `.npvs` files
 
-`UNIQUE_MODE_MAX_MESSAGES_SCAN_BEFORE_EXHAUSTION` prevents endless scanning on inactive or low-volume channels. this is used for `LIMIT_MODE = "UNIQUE"`. It means Stop scanning after `x` messages even if `y` unique configs have not been found.
+For now, only `NPVT` and `NPVS` Files are decoded. everythig else such as `ehi`, `netmod`, etc, are ignored.
 
-> even if `LIMIT_MODE = "UNIQUE"`, The final number reported in stats.json can still be lower because validation happens afterward and invalid configs are removed.
+Pantegnos processing is configured separately from the text-channel collector. Edit `PANTEGNOS_CHANNELS` near the top of `extract_pantegnos.py`:
 
-> The `limit` value is required for every channel entry.
+```python
+PANTEGNOS_CHANNELS = {
+    -1001234567890: 200,
+    "PublicNpvChannel": 50,
+}
 
-The optional `"name"` field specifies a custom output filename. If omitted, the public username is used. If the chat has no username (private chats), the numeric ID is used instead.
+PANTEGNOS_CHANNEL_ACTIVITY_DAYS = 3
+PANTEGNOS_TIMEOUT_SECONDS = 900
+```
 
-> Custom filenames are automatically sanitized to remove invalid filename characters, avoid reserved Windows filenames, and enforce the maximum filename length.
+Each key is a public username or numeric Telegram ID. Each value is the maximum number of newest `.npvt` and `.npvs` files to download from that channel **combined across both extensions**. Private channels require the session account to be a member.
 
-`CHANNEL_ACTIVITY_DAYS` specifies how many days may pass since a channel or group last published at least one valid proxy configuration before it is excluded from the merged subscriptions. This is independent of `LIMIT_MODE`.
+For each configured channel, the script looks for document attachments ending in `.npvt` or `.npvs` (newest first). If the newest matching file is older than `PANTEGNOS_CHANNEL_ACTIVITY_DAYS`, the channel is skipped. If no matching file exists, it is marked inactive. A channel lookup/download error is recorded in its statistics and does not intentionally abort processing of other channels.
 
-> Once an inactive channel publishes configs again, it is automatically included on the next workflow run.
+`PANTEGNOS_TIMEOUT_SECONDS` is the maximum decoder runtime (currently 900 seconds). Per-file decoder errors or an unsupported/password-protected file should not stop the regular subscription pipeline. Any partial `.txt` outputs produced before a non-zero exit or timeout are still inspected. The workflow also marks this stage `continue-on-error: true`.
 
-`DNS_WORKERS` specifies the maximum number of concurrent DNS lookups performed while generating `sub/ir.txt` and `sub/ir-actual.txt`.
+The script downloads the configured batch and invokes the Linux `Pantegnos` executable once for the whole input directory:
 
-`DNS_CACHE_TTL` defines the ammount of time should pass before cache result is ignored and new nslookup happens.
+```bash
+chmod +x ./Pantegnos
+./Pantegnos -input <download-directory> -output <output-directory>
+```
 
-`CHANNEL_WORKERS` defines number of cocurrent Telegram channel workers that fetch channels messages/configs. Keep in mind that if you use large values you will meet FloodWaitError from Telegram.
+### Raw NPV JSON conversion
+
+Decoded text can contain standard share links, raw NPV profile JSON, or Xray-style JSON with `outbounds`. The parser searches decoded text for JSON blocks and converts supported profiles into standard share URIs. It supports NPV `v2rayProfile`/flat profile data and supported Xray outbound structures, including VLESS, VMess, Shadowsocks, and Trojan cases that can be represented by a standard share link. Unsupported or incomplete profiles are counted and skipped individually; they do not stop other profiles from being processed.
+
+The `pantegnos` object in `stats.json` includes:
+
+- `status`, `activity_period_days`, and per-channel `active`, `last_config`, and `files_downloaded` values.
+- Download/decode counts (`files_downloaded`, `files_attempted`, `files_with_txt_output`).
+- Extracted, validated, and unique config counts.
+- `raw_json.json_blocks_found`, `json_profiles_found`, `json_configs_converted`, and `json_configs_unsupported`.
+
+A password prompt cannot be completed automatically by GitHub Actions unless the required password is supplied through a supported mechanism. The workflow attempts the files without interactive input; files that Pantegnos cannot decode are treated as per-file failures, not as a reason to fail the main text-channel workflow.
+
+---
 
 # Want your own subscription generator?
 
 1. Fork this repository.
-2. Edit `update.py` and add your own channels.
-3. Add the required Telethon secrets in **Settings → Secrets and variables → Actions**.
-4. Enable the schedule in `.github/workflows/sub.yml` by uncommenting:
-```yaml
-#schedule:
-#  - cron: "*/15 * * * *"
-```
+2. Configure `update.py` and `extract_pantegnos`. (see [Configuration](#Configuration))
+3. Add the required Telethon secrets in **Settings → Secrets and variables → Actions**. (see [Setting Up Telethon](#Setting-Up-Telethon))
+4. Add Optional Rubika secrets (for Iranian users only) (see [Setup rubika as mirror](#Setup-rubika-as-mirror))
+5. Use a scheduling method. (see [Scheduling](#scheduling))
 
-> also change `timeout-minutes:` value which indicate after how many minutes, the workflow should be killed.
-
-> You can change the cron expression to any schedule you prefer.
-
-> For more reliable scheduling, consider using a Cloudflare Worker with GitHub API access to trigger the workflow. GitHub's built-in scheduled workflows may be delayed during peak traffic.
-
-> You may want to check other Optional Steps too.
-
-5. Run the workflow manually at least once.
+---
 
 #  Telethon
 
@@ -253,13 +278,9 @@ Telethon is required to fetch Telegram messages. If `TG_SESSION`, `TG_API_ID`, o
 
 ### 2. Generate a Session
 
-Install Telethon:
+Install Telethon locally: `python -m pip install telethon`.
 
-```bash
-pip install telethon
-```
-
-Create `generate_session.py`, make sure to add your `API_ID` and `API_HASH` values :
+Create `generate_session.py`: (make sure to add your `API_ID` and `API_HASH` values.)
 
 ```python
 from telethon.sync import TelegramClient
@@ -272,31 +293,32 @@ with TelegramClient(StringSession(), API_ID, API_HASH) as client:
     print(client.session.save())
 ```
 
-Run:
+Run `python generate_session.py`, complete the phone/code/2FA prompts, and add the printed string as `TG_SESSION`.
 
-```bash
-python generate_session.py
-```
-
-The first time, Telethon asks for your phone number, login code, and 2FA password (if enabled), then prints a string like:
-
-```text
-1AQAOMT...
-```
+The session belongs to your Telegram account. Do not commit it or share it.
 
 Copy it as your `TG_SESSION`.
 
 ### 3. Add GitHub Secrets
 
-Open **Settings → Secrets and variables → Actions → New repository secret** and create:
+Add the following repository secrets under **Settings → Secrets and variables → Actions**:
 
-| Secret Name   | Value                        |
-|---------------|------------------------------|
-| `TG_API_ID`   | Your API ID                  |
-| `TG_API_HASH` | Your API Hash                |
-| `TG_SESSION`  | The generated session string |
+| Secret | Required for | Description |
+|---|---|---|
+| `TG_API_ID` | Telegram collection | Telegram API application ID |
+| `TG_API_HASH` | Telegram collection | Telegram API application hash |
+| `TG_SESSION` | Telegram collection and Pantegnos | Telethon `StringSession` for an authorized Telegram account |
+| `RUBIKA_SESSION_BASE64` | Optional Rubika mirror | Base64-encoded Rubika `.rp` session file |
 
-## Use a Cloudflare Worker for Scheduling (Optional)
+The Rubika secret is optional. The three Telegram secrets are required for `update.py` and for downloading NPV files.
+
+## Scheduling
+
+### Manual run
+
+Open **Actions → Update V2Ray Subscription → Run workflow**. The YAML currently enables `workflow_dispatch` and leaves GitHub's cron schedule commented out.
+
+### Automation: Cloudflare Worker (preferred)(recommended for frequent schedules)
 
 A Cloudflare Worker provides a more reliable workflow schedule than GitHub's built-in cron.
 
@@ -388,13 +410,114 @@ Comment out or remove the schedule from `.github/workflows/sub.yml`:
 
 > also change `timeout-minutes:` value which indicate after how many minutes, the workflow should be killed.
 
-# Security Notes
+### Automation: GitHub's built-in schedule (alternative)
 
-- Never commit `TG_API_ID`, `TG_API_HASH`, or `TG_SESSION` to Git.
-- If you are using Cloudflare worker for workflow schedule, never commit your Github Token.
-- Never share `TG_SESSION`; it grants access to your Telegram account.
-- If it is ever leaked, revoke the session from **Telegram → Settings → Devices** and generate a new one.
+To enable GitHub's own cron trigger, update the `on` section in `.github/workflows/sub.yml` to:
 
-# To Do
-- Add encrypted configs in .npvt and .npvs files to the merge pool using Pantegnos
-- Add Upload subscription files to Rubika (Optional)(For Iranian users)
+```yaml
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+```
+
+> Cron expression values are up to your preferences.
+
+> also you can change `timeout-minutes:` value in `.github/workflow/sub.yml` which indicate after how many minutes, the workflow should be killed.
+
+GitHub scheduled workflows can be delayed during busy periods.
+
+> Do not enable both Cloudflare and GitHub schedules unless you intentionally want two independent triggers.
+
+## Rubika Saved Messages mirror (optional)
+
+The Rubika integration is optional and is intended as an alternative delivery path when GitHub is inaccessible (for Iranian users). It uploads **only** these files to the account's Saved Messages:
+
+1. `sub/sub-full-echless-base64.txt`
+2. `sub/ir-echless-base64.txt`
+3. `sub/decoded-base64.txt`
+
+No other files are sent. All three files must exist; if one is missing, the uploader skips the batch and emits a warning.
+
+## Setup rubika as mirror
+
+### Create a Rubika session locally
+
+Run these steps on your own trusted computer, not in GitHub Actions:
+
+First grab/download `rubika-login.py` from this repo. Then, in the same directory:
+
+```powershell
+python -m pip install rubpy==7.3.4 python-dotenv==1.2.2
+python rubika-login.py
+```
+
+`rubika-login.py` starts the interactive Rubpy login flow. Enter your Rubika phone number and the verification code sent by Rubika. With the default configuration, it creates `rubika_session.rp` env file in the current directory.
+
+To convert the session file to Base64 and copy it to the clipboard, run this command in the directory containing the `rubika_session.rp` file:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\rubika_session.rp")) | Set-Clipboard
+```
+
+> Do not paste the Base64 value into chat, a commit, an issue, or a log. It is equivalent to the Rubika session credential.
+
+### Add the GitHub secret
+
+Open **Repository → Settings → Secrets and variables → Actions → New repository secret** and add:
+
+| Secret | Value |
+|---|---|
+| `RUBIKA_SESSION_BASE64` | Base64 content of `rubika_session.rp` |
+
+The secret is optional. If it is absent, the workflow skips the Rubika upload while keeping the GitHub generation/commit process unchanged. The Actions runner reconstructs the `.rp` file in a temporary directory, restricts its file permissions where supported, and removes it when the process exits.
+
+The workflow installs `rubpy==7.3.4` for the optional upload step. `send_to_rubika.py` sends the three documents in order and, only after all three upload calls succeed, sends a separate message containing the Jalali date and Tehran local time.
+
+### Two-hour repeat guard
+
+Before uploading, `send_to_rubika.py` checks recent updates in Saved Messages for any of the three target filenames or the success marker. If a matching item is found within the last two hours, the entire batch is skipped. If Rubika history cannot be checked, the uploader fails closed and skips the batch rather than risk an immediate duplicate send.
+
+This is a practical repeat-reduction measure, not a guarantee against Rubika rate limits or account restrictions. The interval is controlled by `UPLOAD_INTERVAL_SECONDS` in `send_to_rubika.py` (currently two hours).
+
+If one file upload fails, the script still attempts the remaining files. The timestamp message is sent only if all three file uploads succeed. Rubika errors do not roll back the generated GitHub files because the commit happens first and the workflow marks the Rubika step `continue-on-error: true`.
+
+---
+
+## Troubleshooting
+
+| Symptom | Checks |
+|---|---|
+| `update.py` cannot connect to Telegram | Confirm `TG_API_ID`, `TG_API_HASH`, and `TG_SESSION`; regenerate the session if revoked. |
+| Private Telegram channel is inaccessible | Confirm the Telegram account behind `TG_SESSION` is a member and that the numeric ID is correct. |
+| A text channel is not in the merged subscription | Check `stats.json` → `channels` → `active` and `last_config`; it may have no recent extracted link. |
+| Pantegnos has no new output | Check `stats.json` → `pantegnos` and the workflow logs; the newest NPV file may be older than three days, unsupported, locked, or undecodable. Previous decoded output is intentionally retained when no new valid links are produced. |
+| Raw JSON profiles are skipped | Check `pantegnos.raw_json.json_configs_unsupported` and the log messages; not every JSON profile can be represented as a standard share URI. |
+| Rubika upload is skipped | Confirm all three target files exist, the `RUBIKA_SESSION_BASE64` secret is set, and no matching upload was found in Saved Messages in the previous two hours. |
+| Rubika history check fails | The uploader deliberately skips sending when it cannot verify the recent history. Check the Rubpy/session connection and try again later. |
+| GitHub files update but Rubika does not | This is expected when the optional Rubika step fails; the commit is intentionally performed first. |
+
+## Security notes
+
+- Never commit `TG_SESSION`, `RUBIKA_SESSION_BASE64`, `rubika_session.rp`, `.env`, or a GitHub personal access token.
+- Never print session strings or decoded secret contents in Actions logs. Store credentials only in GitHub Secrets or Cloudflare Worker Secrets.
+- `TG_SESSION` grants access to the Telegram account. If exposed, revoke the session from Telegram's **Settings → Devices** and generate a new one.
+- The Rubika `.rp` file and its Base64 representation grant access to the Rubika account. If exposed, terminate/revoke that session through Rubika's account security/session controls and create a new session.
+- `rubika-login.py` should be run only on a trusted local computer. Do not upload the `.rp` file to the repository.
+
+- The Cloudflare GitHub token should be limited to the single repository and the minimum Actions permission needed.
+- The Rubika mirror uses a user account session, not a bot token. Keep its secret private and remember that automated uploads can still be subject to Rubika's own policies and rate limits.
+
+## License and third-party notices
+
+The integrated repository includes the Pantegnos executable. These components are released under **GNU AGPL-3.0-only**. The repository's `LICENSE` file contains the full license text, and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) records the relevant upstream projects, versions, and provenance. Do not remove upstream copyright/license notices or relicense the AGPL-covered work under an incompatible license.
+
+The Rubika client library `rubpy==7.3.4` is a separate dependency published under LGPLv3; it remains under its own license. Other third-party dependencies retain their respective licenses.
+
+This documentation is not legal advice. Review the included license and upstream notices before redistributing modified versions or operating the software as a network service.
+
+## Acknowledgements
+
+- [Telethon](https://github.com/LonamiWebs/Telethon) — Telegram client library.
+- [Pantegnos](https://github.com/FrontierTM/Pantegnos) — NPVT/NPVS decryption utility. `9.4.6` Included.
+- [Rubpy](https://pypi.org/project/rubpy/7.3.4/) — Rubika API client.
