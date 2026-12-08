@@ -466,5 +466,5 @@ python rubika-login.py
 ## منابع
 
 - [Telethon](https://github.com/LonamiWebs/Telethon) — کتابخانهٔ ارتباط با تلگرام.
-- [Pantegnos](https://github.com/FrontierTM/Pantegnos) — ابزار رمزگشایی فایل‌های Pantegnos (نسخهٔ `9.4.6` در مخزن قرار دارد).
+- [Pantegnos](https://github.com/FrontierTM/Pantegnos) — ابزار رمزگشایی کانفیگ های قفل دار Pantegnos (نسخهٔ `9.4.6` در مخزن قرار دارد).
 - [Rubpy](https://pypi.org/project/rubpy/7.3.4/) — کتابخانهٔ ارتباط با API روبیکا.
