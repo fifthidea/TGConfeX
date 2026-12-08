@@ -123,6 +123,16 @@ Pantegnos does not replace the previous `decoded-*.txt` files when a run produce
 
 ---
 
+# How to deploy your own subscription generator
+
+1. Fork this repository.
+2. Configure `CHANNELS` in `update.py` and `PANTEGNOS_CHANNELS` in `extract_pantegnos.py`. (see [Configuration](#Configuration))
+3. Add the required Telegram secrets (see [Setting Up Telethon](#Setting-Up-Telethon))
+4. Optionally configure Rubika secrets. (for Iranian users only) (see [Setup rubika as mirror](#Setup-rubika-as-mirror))
+5. Use a scheduling method. (see [Scheduling](#scheduling))
+
+---
+
 # Configuration
 
 ## Configuration: Telegram channels and groups
@@ -199,16 +209,6 @@ Decoded text may contain share links, raw NPV profile JSON, or Xray JSON with `o
 `stats.json` → `pantegnos` reports status, activity period, per-channel `active`, `last_config`, and `files_downloaded` values; file counters (`files_downloaded`, `files_attempted`, `files_with_txt_output`); extracted, validated, and unique link counts; and `raw_json` counts (`json_blocks_found`, `json_profiles_found`, `json_configs_converted`, and `json_configs_unsupported`).
 
 GitHub Actions cannot answer an interactive password prompt unless a password is supplied through a supported mechanism. The workflow tries files without interactive input; undecodable files are per-file failures.
-
----
-
-# How to deploy your own subscription generator
-
-1. Fork this repository.
-2. Configure `CHANNELS` in `update.py` and `PANTEGNOS_CHANNELS` in `extract_pantegnos.py`. (see [Configuration](#Configuration))
-3. Add the required Telegram secrets (see [Setting Up Telethon](#Setting-Up-Telethon))
-4. Optionally configure Rubika secrets. (for Iranian users only) (see [Setup rubika as mirror](#Setup-rubika-as-mirror))
-5. Use a scheduling method. (see [Scheduling](#scheduling))
 
 ---
 
