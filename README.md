@@ -447,5 +447,5 @@ The separate `rubpy==7.3.4` dependency is published under LGPLv3. Other dependen
 ## Acknowledgements
 
 - [Telethon](https://github.com/LonamiWebs/Telethon) — Telegram client library.
-- [Pantegnos](https://github.com/FrontierTM/Pantegnos) — Pantegnis decryption utility (version `9.4.6` included).
+- [Pantegnos](https://github.com/FrontierTM/Pantegnos) — Pantegnos decryption utility (version `9.4.6` included).
 - [Rubpy](https://pypi.org/project/rubpy/7.3.4/) — Rubika API client.
