@@ -16,6 +16,7 @@ import gzip
 import json
 import os
 import tempfile
+import time
 from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -36,6 +37,10 @@ SESSION_SECRET_ENV = "RUBIKA_SESSION_BASE64"
 SESSION_BASE_NAME = "rubika_session"
 TEHRAN_TIMEZONE = "Asia/Tehran"
 UPLOAD_INTERVAL_SECONDS = 2 * 60 * 60  # At least two hours between upload batches.
+UPLOAD_REQUEST_TIMEOUT_SECONDS = 60
+UPLOAD_MAX_RETRIES = 5
+POST_UPLOAD_WAIT_SECONDS = 8
+BETWEEN_FILES_WAIT_SECONDS = 5
 
 # Check for all known subscription filenames, even when the optional file is
 # absent in the current run. A recent partial upload must also block retries.
@@ -102,9 +107,10 @@ def select_files_to_upload() -> list[Path] | None:
 def _to_plain_data(value, seen=None):
     """Convert Rubpy Update/model objects into ordinary Python containers.
 
-    Rubpy's Update exposes ``to_dict`` as a property and stores the original API
-    payload in ``original_update``. Read those directly instead of traversing
-    the entire Client object through ``vars()``.
+    Some Rubpy response fields are exposed as properties or slots rather than
+    entries in ``vars()``. In particular, message/file metadata can be hidden
+    behind nested model objects. Read the raw payload first, then inspect a
+    small allow-list of relevant properties as a fallback.
     """
     if seen is None:
         seen = set()
@@ -126,24 +132,23 @@ def _to_plain_data(value, seen=None):
     if isinstance(value, (list, tuple, set)):
         return [_to_plain_data(item, seen) for item in value]
 
-    # Rubpy's Update stores its exact API payload here.
-    try:
-        original_update = getattr(value, "original_update", None)
-    except Exception:
-        original_update = None
-    if isinstance(original_update, Mapping):
-        return _to_plain_data(original_update, seen)
+    # Rubpy Update may keep the original API response separately.
+    for attribute_name in ("original_update", "to_dict"):
+        try:
+            converted = getattr(value, attribute_name, None)
+        except Exception:
+            converted = None
+        if callable(converted):
+            try:
+                converted = converted()
+            except Exception:
+                converted = None
+        if converted is not None and converted is not value:
+            if isinstance(converted, (Mapping, list, tuple, set)):
+                return _to_plain_data(converted, seen)
 
-    # In Rubpy Update this is a property returning a dict, not a method.
-    try:
-        plain_dict = getattr(value, "to_dict", None)
-    except Exception:
-        plain_dict = None
-    if isinstance(plain_dict, Mapping):
-        return _to_plain_data(plain_dict, seen)
-
-    # Support other model implementations which expose conversion methods.
-    for method_name in ("model_dump", "to_dict", "dict"):
+    # Support Pydantic and other model conversion methods.
+    for method_name in ("model_dump", "dict"):
         try:
             method = getattr(value, method_name, None)
         except Exception:
@@ -153,7 +158,9 @@ def _to_plain_data(value, seen=None):
                 converted = method()
             except Exception:
                 continue
-            if converted is not value:
+            if converted is not value and isinstance(
+                converted, (Mapping, list, tuple, set)
+            ):
                 return _to_plain_data(converted, seen)
 
     try:
@@ -162,13 +169,32 @@ def _to_plain_data(value, seen=None):
         attributes = None
 
     if isinstance(attributes, Mapping):
-        # Ignore the Rubpy client reference; it is unrelated to the API payload
-        # and can contain a large/cyclic object graph.
         attributes = {
             key: item for key, item in attributes.items() if key != "client"
         }
         if attributes:
             return _to_plain_data(attributes, seen)
+
+    # Rubpy may expose message contents through properties / __slots__.
+    property_names = (
+        "data", "updates", "updated_messages", "updated_message",
+        "new_message", "message", "messages", "text", "caption",
+        "message_text", "file_inline", "file", "document", "media",
+        "attachment", "file_name", "filename", "name", "file_id",
+        "message_id", "time", "timestamp", "created_at", "created_time",
+        "status", "status_det",
+    )
+    extracted = {}
+    for name in property_names:
+        try:
+            item = getattr(value, name)
+        except Exception:
+            continue
+        if not callable(item) and item is not None and item is not value:
+            extracted[name] = _to_plain_data(item, seen)
+
+    if extracted:
+        return extracted
 
     return str(value)
 
@@ -207,126 +233,130 @@ def _is_success_timestamp_text(value: str) -> bool:
     )
 
 
-def _find_recent_upload_indicators(response, cutoff_epoch: float) -> list[str]:
-    """Find subscription files in the API updates received for the last 2 hours.
+def _find_recent_upload_indicators(response, cutoff_epoch: float | None = None) -> list[str]:
+    """Find target filenames in messages already filtered by Rubika's API.
 
-    ``get_messages_updates`` accepts a Unix timestamp as ``state``. If an
-    individual update does not include its own timestamp, it is still treated
-    as recent because the API request itself was restricted to the cutoff.
+    The caller requests updates using ``state=cutoff_epoch``. Do not apply a
+    second timestamp filter to nested file metadata: a file object's own
+    ``time`` field is not necessarily the message creation time and can hide
+    the caption/name of a genuinely recent message.
     """
     data = _to_plain_data(response)
     found: set[str] = set()
     target_names = {name.casefold(): name for name in TARGET_FILE_NAMES}
-    time_keys = {
-        "time",
-        "timestamp",
-        "created_at",
-        "created_time",
-        "message_time",
-        "update_time",
-    }
 
-    def walk(node, inherited_time=None):
+    def inspect_text(value: str) -> None:
+        if _is_success_timestamp_text(value):
+            found.add("success timestamp message")
+        lowered = value.casefold()
+        for lowered_name, original_name in target_names.items():
+            if lowered_name in lowered:
+                found.add(original_name)
+
+    def walk(node):
         if isinstance(node, Mapping):
-            current_time = inherited_time
-            for key, value in node.items():
-                if str(key).casefold() in time_keys:
-                    parsed = _parse_message_timestamp(value)
-                    if parsed is not None:
-                        current_time = parsed
-                        break
-
-            is_recent = current_time is None or current_time >= cutoff_epoch
-            if is_recent:
-                for value in node.values():
-                    if isinstance(value, str):
-                        if _is_success_timestamp_text(value):
-                            found.add("success timestamp message")
-                        lowered = value.casefold()
-                        for lowered_name, original_name in target_names.items():
-                            if lowered_name in lowered:
-                                found.add(original_name)
-
             for value in node.values():
-                walk(value, current_time)
-
+                walk(value)
         elif isinstance(node, (list, tuple, set)):
             for item in node:
-                walk(item, inherited_time)
-
+                walk(item)
         elif isinstance(node, str):
-            # Some Rubika responses may contain JSON-encoded nested values.
-            # Decode only JSON-looking strings; ordinary captions remain text.
+            inspect_text(node)
+            # Some wrappers serialize nested response objects as JSON strings.
             stripped = node.strip()
             if stripped.startswith(("{", "[")):
                 try:
                     decoded = json.loads(stripped)
                 except (json.JSONDecodeError, TypeError):
-                    decoded = None
-                if isinstance(decoded, (dict, list)):
-                    walk(decoded, inherited_time)
                     return
-
-            if inherited_time is None or inherited_time >= cutoff_epoch:
-                if _is_success_timestamp_text(node):
-                    found.add("success timestamp message")
-                lowered = node.casefold()
-                for lowered_name, original_name in target_names.items():
-                    if lowered_name in lowered:
-                        found.add(original_name)
+                if isinstance(decoded, (dict, list)):
+                    walk(decoded)
 
     walk(data)
     return sorted(found)
 
 
-def _extract_recent_message_ids(response, cutoff_epoch: float) -> list[str]:
-    """Extract message IDs from recent ``updated_messages`` API entries."""
+def _extract_recent_message_ids(response, cutoff_epoch: float | None = None) -> list[str]:
+    """Extract IDs from ``updated_messages`` returned after the API cutoff.
+
+    Since ``state`` already limits the server response to the requested time
+    window, do not filter IDs using nested generic ``time`` fields.
+    """
     data = _to_plain_data(response)
     message_ids: set[str] = set()
-    time_keys = {
-        "time",
-        "timestamp",
-        "created_at",
-        "created_time",
-        "message_time",
-        "update_time",
-    }
 
-    def walk(node, inherited_time=None, inside_updated_messages=False):
+    def normalized_key(key) -> str:
+        return str(key).casefold().replace("_", "")
+
+    def walk(node, inside_updated_messages=False):
         if isinstance(node, Mapping):
-            current_time = inherited_time
             for key, value in node.items():
-                if str(key).casefold() in time_keys:
-                    parsed = _parse_message_timestamp(value)
-                    if parsed is not None:
-                        current_time = parsed
-                        break
-
-            for key, value in node.items():
-                if str(key).casefold() == "updated_messages":
-                    walk(value, current_time, True)
-                elif inside_updated_messages and str(key).casefold() == "message_id":
-                    if current_time is None or current_time >= cutoff_epoch:
-                        if value is not None and str(value).strip():
-                            message_ids.add(str(value).strip())
+                key_name = normalized_key(key)
+                if key_name == "updatedmessages":
+                    walk(value, True)
+                elif inside_updated_messages and key_name == "messageid":
+                    if value is not None and str(value).strip():
+                        message_ids.add(str(value).strip())
                 else:
-                    walk(value, current_time, inside_updated_messages)
-
+                    walk(value, inside_updated_messages)
         elif isinstance(node, (list, tuple, set)):
             for item in node:
-                walk(item, inherited_time, inside_updated_messages)
+                walk(item, inside_updated_messages)
 
     walk(data)
     return sorted(message_ids)
 
 
+def _has_nonempty_updated_messages(data) -> bool:
+    """Detect recent update entries even if their IDs use an unknown shape."""
+    if isinstance(data, Mapping):
+        for key, value in data.items():
+            if str(key).casefold().replace("_", "") == "updatedmessages":
+                if value not in (None, "", [], {}):
+                    return True
+            if _has_nonempty_updated_messages(value):
+                return True
+    elif isinstance(data, (list, tuple, set)):
+        return any(_has_nonempty_updated_messages(item) for item in data)
+    return False
+
+
+def _contains_message_record(data) -> bool:
+    """Return True when a response contains at least one message ID field."""
+    if isinstance(data, Mapping):
+        for key, value in data.items():
+            if str(key).casefold().replace("_", "") == "messageid":
+                return True
+            if _contains_message_record(value):
+                return True
+    elif isinstance(data, (list, tuple, set)):
+        return any(_contains_message_record(item) for item in data)
+    return False
+
+
+def _contains_file_attachment(data) -> bool:
+    """Detect attachment metadata even when Rubika omits its original filename."""
+    attachment_keys = {
+        "fileinline", "file", "document", "media", "attachment",
+        "fileid", "fileidrec", "accesshashrec",
+    }
+    if isinstance(data, Mapping):
+        for key, value in data.items():
+            key_name = str(key).casefold().replace("_", "")
+            if key_name in attachment_keys and value not in (None, "", [], {}):
+                return True
+            if _contains_file_attachment(value):
+                return True
+    elif isinstance(data, (list, tuple, set)):
+        return any(_contains_file_attachment(item) for item in data)
+    return False
+
+
 def check_recent_saved_message_upload(client) -> bool:
-    """Return True when a subscription upload appears in Saved Messages within 2h."""
+    """Return True when a recent upload exists or verification is ambiguous."""
     now_epoch = datetime.now(timezone.utc).timestamp()
     cutoff_epoch = now_epoch - UPLOAD_INTERVAL_SECONDS
 
-    # Rubpy resolves "me" for sending. For get_messages_updates, pass the
-    # authenticated account's actual GUID, which represents Saved Messages.
     saved_messages_guid = getattr(client, "guid", None)
     if not isinstance(saved_messages_guid, str) or not saved_messages_guid.strip():
         raise RuntimeError(
@@ -340,30 +370,46 @@ def check_recent_saved_message_upload(client) -> bool:
         flush=True,
     )
 
-    response = client.get_messages_updates(
+    # Rubpy documents state as a Unix timestamp. Trust this server-side filter;
+    # generic timestamps inside nested file metadata are not message timestamps.
+    updates_response = client.get_messages_updates(
         saved_messages_guid,
         state=int(cutoff_epoch),
     )
 
-    recent_indicators = _find_recent_upload_indicators(response, cutoff_epoch)
+    recent_indicators = _find_recent_upload_indicators(updates_response)
+    if recent_indicators:
+        print(
+            "Rubika: a recent subscription upload was found ("
+            + ", ".join(recent_indicators)
+            + "). Skipping this run; GitHub files remain committed.",
+            flush=True,
+        )
+        return True
 
-    # getMessagesUpdates may identify changed messages by ID without including
-    # their complete file_inline metadata. Resolve those IDs once so file names
-    # can be checked against the full Saved Messages entries.
-    if not recent_indicators:
-        recent_message_ids = _extract_recent_message_ids(response, cutoff_epoch)
-        if recent_message_ids:
-            print(
-                f"Rubika: resolving {len(recent_message_ids)} recent Saved Messages update(s)...",
-                flush=True,
+    recent_message_ids = _extract_recent_message_ids(updates_response)
+    if not recent_message_ids:
+        if _has_nonempty_updated_messages(_to_plain_data(updates_response)):
+            raise RuntimeError(
+                "Rubika returned recent update entries, but their message IDs "
+                "could not be extracted; refusing to upload blindly"
             )
-            full_messages = client.get_messages_by_id(
-                saved_messages_guid,
-                recent_message_ids,
-            )
-            recent_indicators = _find_recent_upload_indicators(
-                full_messages, cutoff_epoch
-            )
+        print(
+            "Rubika: no target filenames or recent message IDs were returned.",
+            flush=True,
+        )
+        return False
+
+    print(
+        f"Rubika: resolving {len(recent_message_ids)} recent Saved Messages update(s)...",
+        flush=True,
+    )
+    full_messages = client.get_messages_by_id(
+        saved_messages_guid,
+        recent_message_ids,
+    )
+    full_data = _to_plain_data(full_messages)
+    recent_indicators = _find_recent_upload_indicators(full_data)
 
     if recent_indicators:
         print(
@@ -374,8 +420,27 @@ def check_recent_saved_message_upload(client) -> bool:
         )
         return True
 
+    # Fail closed if IDs were returned but the detail lookup did not produce
+    # recognizable message records. Uploading in this state risks duplicates.
+    if not _contains_message_record(full_data):
+        raise RuntimeError(
+            "Rubpy returned recent message IDs, but get_messages_by_id did not "
+            "expose recognizable message records; refusing to upload blindly"
+        )
+
+    # If Rubika exposes a recent attachment but suppresses its filename/caption,
+    # conservatively skip this run instead of risking a duplicate upload.
+    if _contains_file_attachment(full_data):
+        print(
+            "::warning::Rubika: recent Saved Messages contain attachment metadata, "
+            "but no target filename was exposed. Skipping upload to avoid duplicates.",
+            flush=True,
+        )
+        return True
+
     print(
-        "Rubika: no subscription upload found in the last two hours.",
+        "Rubika: recent messages were checked; no target subscription file or "
+        "unidentified attachment was found in the last two hours.",
         flush=True,
     )
     return False
@@ -404,6 +469,32 @@ def get_tehran_timestamp(file_count: int) -> str:
         f"🕒 ساعت: {time_text}"
     )
 
+
+
+def validate_send_response(response, file_name: str) -> None:
+    """Raise when Rubpy clearly reports a failed or empty send response."""
+    if response is None:
+        raise RuntimeError("Rubpy returned no response")
+
+    data = _to_plain_data(response)
+    if not isinstance(data, Mapping):
+        # A non-empty Update/model object can still be a valid response, but a
+        # plain string representation is not enough to confirm acceptance.
+        if isinstance(data, str) and data.startswith("<"):
+            raise RuntimeError("Rubpy returned an unreadable response object")
+        return
+
+    status = data.get("status")
+    if isinstance(status, str):
+        normalized_status = status.strip().upper()
+        if normalized_status.startswith(("ERROR", "FAIL")):
+            details = data.get("status_det") or data.get("error") or ""
+            raise RuntimeError(
+                f"Rubika API rejected {file_name}: {normalized_status} {details}".strip()
+            )
+
+    if data.get("ok") is False or data.get("success") is False:
+        raise RuntimeError(f"Rubpy reported an unsuccessful upload for {file_name}")
 
 def upload_files() -> int:
     files_to_upload = select_files_to_upload()
@@ -450,7 +541,11 @@ def upload_files() -> int:
                 return 1
 
             print("Rubika: opening account session...", flush=True)
-            with RubikaClient(name=str(session_base)) as client:
+            with RubikaClient(
+                name=str(session_base),
+                timeout=UPLOAD_REQUEST_TIMEOUT_SECONDS,
+                max_retries=UPLOAD_MAX_RETRIES,
+            ) as client:
                 try:
                     if check_recent_saved_message_upload(client):
                         return 0
@@ -462,23 +557,36 @@ def upload_files() -> int:
                     )
                     return 1
 
-                for file_path in files_to_upload:
+                for file_index, file_path in enumerate(files_to_upload):
                     try:
                         file_size = file_path.stat().st_size
                         print(
                             f"Rubika: uploading {file_path.name} ({file_size} bytes)...",
                             flush=True,
                         )
-                        client.send_document(
+                        send_result = client.send_document(
                             TARGET_CHAT,
                             str(file_path),
                             caption=file_path.name,
                         )
+                        validate_send_response(send_result, file_path.name)
                         uploaded_count += 1
                         print(
-                            f"Rubika: upload request completed for {file_path.name}",
+                            f"Rubika: Rubpy confirmed the upload request for {file_path.name}.",
                             flush=True,
                         )
+                        print(
+                            f"Rubika: waiting {POST_UPLOAD_WAIT_SECONDS} seconds after this upload...",
+                            flush=True,
+                        )
+                        time.sleep(POST_UPLOAD_WAIT_SECONDS)
+
+                        if file_index < total_files - 1:
+                            print(
+                                f"Rubika: waiting {BETWEEN_FILES_WAIT_SECONDS} seconds before the next file...",
+                                flush=True,
+                            )
+                            time.sleep(BETWEEN_FILES_WAIT_SECONDS)
                     except Exception as exc:
                         failures.append(
                             f"{file_path.name}: {type(exc).__name__}: {exc}"
@@ -487,6 +595,10 @@ def upload_files() -> int:
                             f"Rubika failed to upload {file_path.name}: "
                             f"{type(exc).__name__}: {exc}"
                         )
+                        # A timeout can be ambiguous: Rubika may have accepted
+                        # the file even if the client did not receive the reply.
+                        # Stop here to avoid sending the rest of the batch blindly.
+                        break
 
                 # Send the timestamp only when every selected document succeeded.
                 if not failures and uploaded_count == total_files:

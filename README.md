@@ -19,7 +19,7 @@ Automatically builds V2Ray/Xray subscription files in base64 and plaintext from 
 - Builds ECHLess variants by removing only the `ech` query parameter and deduplicating again.
 - Downloads `.npvt` and `.npvs` files from separately configured Telegram channels and runs Pantegnos on the batch.
 - Extracts both ordinary share links and raw JSON from decoded text. Supported raw JSON profiles are converted to standard VLESS, VMess, Shadowsocks, or Trojan URIs.
-- Optionally uploads only three selected Base64 files to Rubika Saved Messages, with a two-hour repeat guard to avoid getting flagged.
+- Optionally uploads only 2 or 3 selected Base64 files to Rubika Saved Messages, with a two-hour repeat guard to avoid getting flagged.
 - Commits generated files to GitHub before attempting the optional Rubika upload. Rubika failures do not undo the GitHub commit.
 
 ## Workflow overview
@@ -435,9 +435,9 @@ The Rubika integration is optional and is intended as an alternative delivery pa
 
 1. `sub/sub-full-echless-base64.txt`
 2. `sub/ir-echless-base64.txt`
-3. `sub/decoded-base64.txt`
+3. `sub/decoded-base64.txt` (optional)
 
-No other files are sent. All three files must exist; if one is missing, the uploader skips the batch and emits a warning.
+No other files are sent. All three files except `decoded-base64.txt` must exist; if one of the two is missing, the uploader skips the batch and emits a warning.
 
 ## Setup rubika as mirror
 
@@ -472,15 +472,15 @@ Open **Repository → Settings → Secrets and variables → Actions → New rep
 
 The secret is optional. If it is absent, the workflow skips the Rubika upload while keeping the GitHub generation/commit process unchanged. The Actions runner reconstructs the `.rp` file in a temporary directory, restricts its file permissions where supported, and removes it when the process exits.
 
-The workflow installs `rubpy==7.3.4` for the optional upload step. `send_to_rubika.py` sends the three documents in order and, only after all three upload calls succeed, sends a separate message containing the Jalali date and Tehran local time.
+The workflow installs `rubpy==7.3.4` for the optional upload step. `send_to_rubika.py` sends the files in order and, only after upload calls succeed, sends a separate message containing the Jalali date and Tehran local time.
 
 ### Two-hour repeat guard
 
-Before uploading, `send_to_rubika.py` checks recent updates in Saved Messages for any of the three target filenames or the success marker. If a matching item is found within the last two hours, the entire batch is skipped. If Rubika history cannot be checked, the uploader fails closed and skips the batch rather than risk an immediate duplicate send.
+Before uploading, `send_to_rubika.py` checks recent updates in Saved Messages for any of the two target filenames or the success marker. If a matching item is found within the last two hours, the entire batch is skipped. If Rubika history cannot be checked, the uploader fails closed and skips the batch rather than risk an immediate duplicate send.
 
 This is a practical repeat-reduction measure, not a guarantee against Rubika rate limits or account restrictions. The interval is controlled by `UPLOAD_INTERVAL_SECONDS` in `send_to_rubika.py` (currently two hours).
 
-If one file upload fails, the script still attempts the remaining files. The timestamp message is sent only if all three file uploads succeed. Rubika errors do not roll back the generated GitHub files because the commit happens first and the workflow marks the Rubika step `continue-on-error: true`.
+If one file upload fails, the script still attempts the remaining files. The timestamp message is sent only if 2/2 file uploads succeed (`decoded-base64.txt` is optionally included. if available, then it will get uploaded. if absent, it wont fail the upload process). Rubika errors do not roll back the generated GitHub files because the commit happens first and the workflow marks the Rubika step `continue-on-error: true`.
 
 ---
 
