@@ -77,9 +77,10 @@ jobs:
 
       # This is deliberately after the commit and is non-blocking.
       - name: Upload selected files to Rubika Saved Messages
+        id: rubika_upload
         if: ${{ success() && steps.generate.outcome == 'success' && steps.commit.outcome == 'success' }}
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 8
         env:
           RUBIKA_SESSION_BASE64: ${{ secrets.RUBIKA_SESSION_BASE64 }}
         run: |
@@ -90,3 +91,24 @@ jobs:
 
           python -m pip install --disable-pip-version-check rubpy==7.3.4
           python send_to_rubika.py
+
+      # Persist the upload timestamp only when the Python uploader wrote/updated it.
+      # This also runs after a non-zero uploader exit, so a timestamp already
+      # written after successful document uploads is not lost if the final
+      # informational Rubika message fails.
+      - name: Commit Rubika upload timestamp
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' && steps.commit.outcome == 'success' }}
+        run: |
+          if [ ! -f last_rubika_upload_time.json ]; then
+            echo "No Rubika upload timestamp file was created; nothing to commit."
+            exit 0
+          fi
+
+          git add -f -- last_rubika_upload_time.json
+
+          if git diff --cached --quiet; then
+            echo "Rubika upload timestamp has not changed."
+          else
+            git commit -m "Update Rubika last successful upload time"
+            git push
+          fi

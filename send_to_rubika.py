@@ -37,6 +37,7 @@ SESSION_SECRET_ENV = "RUBIKA_SESSION_BASE64"
 SESSION_BASE_NAME = "rubika_session"
 TEHRAN_TIMEZONE = "Asia/Tehran"
 UPLOAD_INTERVAL_SECONDS = 2 * 60 * 60  # At least two hours between upload batches.
+UPLOAD_STATE_FILE = Path("last_rubika_upload_time.json")
 UPLOAD_REQUEST_TIMEOUT_SECONDS = 60
 UPLOAD_MAX_RETRIES = 5
 POST_UPLOAD_WAIT_SECONDS = 8
@@ -199,252 +200,119 @@ def _to_plain_data(value, seen=None):
     return str(value)
 
 
-def _parse_message_timestamp(value):
-    """Parse common Rubika timestamp representations into Unix seconds."""
-    if isinstance(value, bool) or value is None:
+
+def load_last_upload_time() -> datetime | None:
+    """Read the last successful upload timestamp stored in the repository."""
+    if not UPLOAD_STATE_FILE.exists():
+        print(
+            f"Rubika: {UPLOAD_STATE_FILE.name} does not exist yet; first upload is allowed.",
+            flush=True,
+        )
         return None
 
     try:
-        timestamp = float(value)
-    except (TypeError, ValueError):
-        if isinstance(value, str):
-            try:
-                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-                if parsed.tzinfo is None:
-                    parsed = parsed.replace(tzinfo=timezone.utc)
-                return parsed.timestamp()
-            except ValueError:
-                return None
+        state = json.loads(UPLOAD_STATE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"Could not read {UPLOAD_STATE_FILE.name}: {type(exc).__name__}: {exc}"
+        ) from exc
+
+    if not isinstance(state, Mapping):
+        raise RuntimeError(
+            f"{UPLOAD_STATE_FILE.name} must contain a JSON object"
+        )
+
+    raw_timestamp = state.get("last_successful_upload_utc")
+    if raw_timestamp in (None, ""):
+        print(
+            "Rubika: no previous successful upload timestamp is recorded; upload is allowed.",
+            flush=True,
+        )
         return None
 
-    # Accept milliseconds as well as the usual Unix-seconds value.
-    if timestamp > 10_000_000_000:
-        timestamp /= 1000.0
-    return timestamp
-
-
-def _is_success_timestamp_text(value: str) -> bool:
-    """Recognize both old and new timestamp-message wording."""
-    normalized = value.casefold()
-    return (
-        "✅ ارسال" in normalized
-        and "saved messages" in normalized
-        and "با موفقیت انجام شد" in normalized
-    )
-
-
-def _find_recent_upload_indicators(response, cutoff_epoch: float | None = None) -> list[str]:
-    """Find target filenames in messages already filtered by Rubika's API.
-
-    The caller requests updates using ``state=cutoff_epoch``. Do not apply a
-    second timestamp filter to nested file metadata: a file object's own
-    ``time`` field is not necessarily the message creation time and can hide
-    the caption/name of a genuinely recent message.
-    """
-    data = _to_plain_data(response)
-    found: set[str] = set()
-    target_names = {name.casefold(): name for name in TARGET_FILE_NAMES}
-
-    def inspect_text(value: str) -> None:
-        if _is_success_timestamp_text(value):
-            found.add("success timestamp message")
-        lowered = value.casefold()
-        for lowered_name, original_name in target_names.items():
-            if lowered_name in lowered:
-                found.add(original_name)
-
-    def walk(node):
-        if isinstance(node, Mapping):
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, (list, tuple, set)):
-            for item in node:
-                walk(item)
-        elif isinstance(node, str):
-            inspect_text(node)
-            # Some wrappers serialize nested response objects as JSON strings.
-            stripped = node.strip()
-            if stripped.startswith(("{", "[")):
-                try:
-                    decoded = json.loads(stripped)
-                except (json.JSONDecodeError, TypeError):
-                    return
-                if isinstance(decoded, (dict, list)):
-                    walk(decoded)
-
-    walk(data)
-    return sorted(found)
-
-
-def _extract_recent_message_ids(response, cutoff_epoch: float | None = None) -> list[str]:
-    """Extract IDs from ``updated_messages`` returned after the API cutoff.
-
-    Since ``state`` already limits the server response to the requested time
-    window, do not filter IDs using nested generic ``time`` fields.
-    """
-    data = _to_plain_data(response)
-    message_ids: set[str] = set()
-
-    def normalized_key(key) -> str:
-        return str(key).casefold().replace("_", "")
-
-    def walk(node, inside_updated_messages=False):
-        if isinstance(node, Mapping):
-            for key, value in node.items():
-                key_name = normalized_key(key)
-                if key_name == "updatedmessages":
-                    walk(value, True)
-                elif inside_updated_messages and key_name == "messageid":
-                    if value is not None and str(value).strip():
-                        message_ids.add(str(value).strip())
-                else:
-                    walk(value, inside_updated_messages)
-        elif isinstance(node, (list, tuple, set)):
-            for item in node:
-                walk(item, inside_updated_messages)
-
-    walk(data)
-    return sorted(message_ids)
-
-
-def _has_nonempty_updated_messages(data) -> bool:
-    """Detect recent update entries even if their IDs use an unknown shape."""
-    if isinstance(data, Mapping):
-        for key, value in data.items():
-            if str(key).casefold().replace("_", "") == "updatedmessages":
-                if value not in (None, "", [], {}):
-                    return True
-            if _has_nonempty_updated_messages(value):
-                return True
-    elif isinstance(data, (list, tuple, set)):
-        return any(_has_nonempty_updated_messages(item) for item in data)
-    return False
-
-
-def _contains_message_record(data) -> bool:
-    """Return True when a response contains at least one message ID field."""
-    if isinstance(data, Mapping):
-        for key, value in data.items():
-            if str(key).casefold().replace("_", "") == "messageid":
-                return True
-            if _contains_message_record(value):
-                return True
-    elif isinstance(data, (list, tuple, set)):
-        return any(_contains_message_record(item) for item in data)
-    return False
-
-
-def _contains_file_attachment(data) -> bool:
-    """Detect attachment metadata even when Rubika omits its original filename."""
-    attachment_keys = {
-        "fileinline", "file", "document", "media", "attachment",
-        "fileid", "fileidrec", "accesshashrec",
-    }
-    if isinstance(data, Mapping):
-        for key, value in data.items():
-            key_name = str(key).casefold().replace("_", "")
-            if key_name in attachment_keys and value not in (None, "", [], {}):
-                return True
-            if _contains_file_attachment(value):
-                return True
-    elif isinstance(data, (list, tuple, set)):
-        return any(_contains_file_attachment(item) for item in data)
-    return False
-
-
-def check_recent_saved_message_upload(client) -> bool:
-    """Return True when a recent upload exists or verification is ambiguous."""
-    now_epoch = datetime.now(timezone.utc).timestamp()
-    cutoff_epoch = now_epoch - UPLOAD_INTERVAL_SECONDS
-
-    saved_messages_guid = getattr(client, "guid", None)
-    if not isinstance(saved_messages_guid, str) or not saved_messages_guid.strip():
+    if not isinstance(raw_timestamp, str):
         raise RuntimeError(
-            "Rubpy did not provide the authenticated account GUID; "
-            "cannot check Saved Messages safely"
+            f"Invalid last_successful_upload_utc value in {UPLOAD_STATE_FILE.name}"
         )
 
-    print(
-        "Rubika: checking Saved Messages for subscription uploads in the last "
-        "two hours...",
-        flush=True,
-    )
+    try:
+        parsed = datetime.fromisoformat(raw_timestamp.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise RuntimeError(
+            f"Invalid ISO-8601 timestamp in {UPLOAD_STATE_FILE.name}: {raw_timestamp!r}"
+        ) from exc
 
-    # Rubpy documents state as a Unix timestamp. Trust this server-side filter;
-    # generic timestamps inside nested file metadata are not message timestamps.
-    updates_response = client.get_messages_updates(
-        saved_messages_guid,
-        state=int(cutoff_epoch),
-    )
-
-    recent_indicators = _find_recent_upload_indicators(updates_response)
-    if recent_indicators:
-        print(
-            "Rubika: a recent subscription upload was found ("
-            + ", ".join(recent_indicators)
-            + "). Skipping this run; GitHub files remain committed.",
-            flush=True,
+    if parsed.tzinfo is None:
+        raise RuntimeError(
+            f"Timestamp in {UPLOAD_STATE_FILE.name} has no timezone; refusing to guess its timezone"
         )
-        return True
 
-    recent_message_ids = _extract_recent_message_ids(updates_response)
-    if not recent_message_ids:
-        if _has_nonempty_updated_messages(_to_plain_data(updates_response)):
-            raise RuntimeError(
-                "Rubika returned recent update entries, but their message IDs "
-                "could not be extracted; refusing to upload blindly"
-            )
-        print(
-            "Rubika: no target filenames or recent message IDs were returned.",
-            flush=True,
-        )
+    return parsed.astimezone(timezone.utc)
+
+
+def is_upload_interval_still_active() -> bool:
+    """Return True when fewer than two hours have passed since the last batch."""
+    last_upload = load_last_upload_time()
+    if last_upload is None:
         return False
 
-    print(
-        f"Rubika: resolving {len(recent_message_ids)} recent Saved Messages update(s)...",
-        flush=True,
-    )
-    full_messages = client.get_messages_by_id(
-        saved_messages_guid,
-        recent_message_ids,
-    )
-    full_data = _to_plain_data(full_messages)
-    recent_indicators = _find_recent_upload_indicators(full_data)
+    now_utc = datetime.now(timezone.utc)
+    elapsed = now_utc - last_upload
+    interval = timedelta(seconds=UPLOAD_INTERVAL_SECONDS)
 
-    if recent_indicators:
+    if elapsed < interval:
+        remaining = interval - elapsed
+        next_allowed = last_upload + interval
+        try:
+            next_allowed_tehran = next_allowed.astimezone(ZoneInfo(TEHRAN_TIMEZONE))
+            next_allowed_text = next_allowed_tehran.strftime("%Y-%m-%d %H:%M:%S %Z")
+        except Exception:
+            next_allowed_text = next_allowed.isoformat()
+
         print(
-            "Rubika: a recent subscription upload was found ("
-            + ", ".join(recent_indicators)
-            + "). Skipping this run; GitHub files remain committed.",
-            flush=True,
-        )
-        return True
-
-    # Fail closed if IDs were returned but the detail lookup did not produce
-    # recognizable message records. Uploading in this state risks duplicates.
-    if not _contains_message_record(full_data):
-        raise RuntimeError(
-            "Rubpy returned recent message IDs, but get_messages_by_id did not "
-            "expose recognizable message records; refusing to upload blindly"
-        )
-
-    # If Rubika exposes a recent attachment but suppresses its filename/caption,
-    # conservatively skip this run instead of risking a duplicate upload.
-    if _contains_file_attachment(full_data):
-        print(
-            "::warning::Rubika: recent Saved Messages contain attachment metadata, "
-            "but no target filename was exposed. Skipping upload to avoid duplicates.",
+            "Rubika: last successful upload was "
+            f"{max(0, int(elapsed.total_seconds()))} seconds ago. "
+            f"Skipping this run; next upload is allowed at {next_allowed_text} "
+            f"(in about {max(1, int(remaining.total_seconds() // 60))} minute(s)).",
             flush=True,
         )
         return True
 
     print(
-        "Rubika: recent messages were checked; no target subscription file or "
-        "unidentified attachment was found in the last two hours.",
+        f"Rubika: {int(elapsed.total_seconds())} seconds have passed since the last successful upload; proceeding.",
         flush=True,
     )
     return False
 
+
+def save_last_upload_time(uploaded_files: list[Path]) -> None:
+    """Atomically store the time after every selected document was uploaded."""
+    now_utc = datetime.now(timezone.utc).replace(microsecond=0)
+    now_tehran = now_utc.astimezone(ZoneInfo(TEHRAN_TIMEZONE))
+
+    state = {
+        "last_successful_upload_utc": now_utc.isoformat().replace("+00:00", "Z"),
+        "last_successful_upload_tehran": now_tehran.isoformat(),
+        "uploaded_files": [path.name for path in uploaded_files],
+    }
+
+    temp_path = UPLOAD_STATE_FILE.with_name(UPLOAD_STATE_FILE.name + ".tmp")
+    try:
+        temp_path.write_text(
+            json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temp_path, UPLOAD_STATE_FILE)
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    print(
+        f"Rubika: saved the successful upload time to {UPLOAD_STATE_FILE.name}.",
+        flush=True,
+    )
 
 def get_tehran_timestamp(file_count: int) -> str:
     """Return a Jalali date and Tehran local time for the final Saved Message."""
@@ -502,6 +370,18 @@ def upload_files() -> int:
         # Missing required output is an intentional skip, not a workflow error.
         return 0
 
+    # Throttling is now controlled by a small JSON file committed to GitHub.
+    # There is no longer any need to query Rubika Saved Messages for timestamps.
+    try:
+        if is_upload_interval_still_active():
+            return 0
+    except Exception as exc:
+        log_warning(
+            "Could not verify the GitHub upload timestamp. To avoid duplicate sends, "
+            f"this run will skip Rubika upload: {type(exc).__name__}: {exc}"
+        )
+        return 1
+
     secret = os.environ.get(SESSION_SECRET_ENV, "").strip()
     if not secret:
         print(
@@ -546,17 +426,6 @@ def upload_files() -> int:
                 timeout=UPLOAD_REQUEST_TIMEOUT_SECONDS,
                 max_retries=UPLOAD_MAX_RETRIES,
             ) as client:
-                try:
-                    if check_recent_saved_message_upload(client):
-                        return 0
-                except Exception as exc:
-                    log_warning(
-                        "Could not verify the last Rubika upload time. To avoid "
-                        "duplicate sends, this run will skip Rubika upload: "
-                        f"{type(exc).__name__}: {exc}"
-                    )
-                    return 1
-
                 for file_index, file_path in enumerate(files_to_upload):
                     try:
                         file_size = file_path.stat().st_size
@@ -600,8 +469,21 @@ def upload_files() -> int:
                         # Stop here to avoid sending the rest of the batch blindly.
                         break
 
-                # Send the timestamp only when every selected document succeeded.
+                # Record the GitHub timestamp only after every selected document
+                # was confirmed. A failure in the informational Rubika text message
+                # must not cause the same documents to be uploaded again next run.
                 if not failures and uploaded_count == total_files:
+                    try:
+                        save_last_upload_time(files_to_upload)
+                    except Exception as exc:
+                        failures.append(
+                            f"saving upload timestamp: {type(exc).__name__}: {exc}"
+                        )
+                        log_warning(
+                            "All selected files were uploaded, but the GitHub timestamp "
+                            f"could not be saved: {type(exc).__name__}: {exc}"
+                        )
+
                     try:
                         timestamp_message = get_tehran_timestamp(uploaded_count)
                         client.send_message(TARGET_CHAT, timestamp_message)
@@ -629,7 +511,7 @@ def upload_files() -> int:
         )
         for failure in failures:
             print(f"Rubika error: {failure}", flush=True)
-        # This step is continue-on-error and runs only after the Git commit/push.
+        # The workflow still commits any newly written upload-state JSON afterward.
         return 1
 
     print(
