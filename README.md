@@ -2,7 +2,7 @@
 
 ### Telegram Configuration & Subscription Generator
 
-Automates Telegram-based Xray config collection, NPVT/NPVS extraction, subscription generation, and optional Rubika mirroring.
+Automated Telegram-based Xray config collection, NPVT/NPVS extraction, subscription generation, and optional Rubika mirroring.
 
 [English](README.md) | [فارسی](README.fa.md)
 
