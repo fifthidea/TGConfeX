@@ -364,10 +364,6 @@ def extract_configs(text: str) -> list[str]:
 # ---------------------------------------------------------------------
 # Raw NPV JSON -> standard share URI conversion
 # ---------------------------------------------------------------------
-# Conversion rules adapted from Kourosh242/open-NPV, src/core/convert.ts.
-# The upstream project is licensed under AGPL-3.0-only; retain attribution
-# and comply with that license when redistributing this adapted code.
-# https://github.com/Kourosh242/open-NPV
 
 NPV_CONFIG_TYPES = {
     1: "vmess",

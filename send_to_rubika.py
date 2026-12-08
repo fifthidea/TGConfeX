@@ -175,22 +175,40 @@ def _find_recent_upload_indicators(response, cutoff_epoch: float):
     return sorted(found)
 
 
+
 def check_recent_saved_message_upload(client) -> bool:
     """Return True when an upload appears in Saved Messages within two hours.
 
-    Fail closed: if Rubika history cannot be checked, do not upload. This avoids
-    accidentally sending duplicate batches when the anti-repeat check is down.
+    Rubpy resolves "me" inside send_message, but get_messages_updates
+    requires the actual account GUID.
     """
     now_epoch = datetime.now(timezone.utc).timestamp()
     cutoff_epoch = now_epoch - UPLOAD_INTERVAL_SECONDS
+
+    # Resolve Saved Messages to the authenticated account GUID.
+    saved_messages_guid = getattr(client, "guid", None)
+
+    if not isinstance(saved_messages_guid, str) or not saved_messages_guid.strip():
+        raise RuntimeError(
+            "Rubpy did not provide the authenticated account GUID; "
+            "cannot check Saved Messages safely"
+        )
 
     print(
         "Rubika: checking Saved Messages for subscription uploads in the last "
         "two hours...",
         flush=True,
     )
-    response = client.get_messages_updates(TARGET_CHAT, state=int(cutoff_epoch))
-    recent_indicators = _find_recent_upload_indicators(response, cutoff_epoch)
+
+    # Use the actual GUID instead of the "me" alias.
+    response = client.get_messages_updates(
+        saved_messages_guid,
+        state=int(cutoff_epoch),
+    )
+
+    recent_indicators = _find_recent_upload_indicators(
+        response, cutoff_epoch
+    )
 
     if recent_indicators:
         print(
@@ -201,8 +219,12 @@ def check_recent_saved_message_upload(client) -> bool:
         )
         return True
 
-    print("Rubika: no subscription upload found in the last two hours.", flush=True)
+    print(
+        "Rubika: no subscription upload found in the last two hours.",
+        flush=True,
+    )
     return False
+
 
 
 def get_tehran_timestamp() -> str:
