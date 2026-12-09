@@ -1,3 +1,5 @@
+vless://abafff30-9320-4d1c-b56f-de1a2de8cbc8@static.152.3.18.78.clients.your-server.de:443?security=tls&flow=xtls-rprx-vision&sni=static.54.132.13.49.clients.your-server.de&fp=chrome&alpn=h2%2Chttp%2F1.1#%F0%9F%87%A9%F0%9F%87%AA%20%40NamiraConfigs
+vless://06285b43-b428-4512-9e49-715154406d4a@amws.nl.msemse.ru:443?flow=xtls-rprx-vision&fp=firefox&pbk=5UOYrwJxox0YllW7XaoZf6SCHXrf-FgSHXLlddzX5wY&security=reality&sid=ddd8ad4af8e61f9b&sni=amws.nl.msemse.ru#%F0%9F%87%B3%F0%9F%87%B1%20%40NamiraConfigs
 vless://b1704bbb-554d-49bc-94c0-79dc786cd817@144.31.174.8:2083?type=ws&security=tls&sni=onecloudstream.com&fp=firefox&alpn=http%2F1.1&path=%2Fvless-ws#%F0%9F%87%B3%F0%9F%87%B1%20%40NamiraConfigs
 trojan://5983f93808dc4185aa88ef5ead194000@panel.jeprost.ir:2097?fp=chrome&pbk=9iN1Ontpn1AO02bWXZI_jiz1cKny96WvXP40XIPdKD4&security=reality&sid=0f&sni=dl.google.com&spx=%2F9c38b48fa2cf9e6#%F0%9F%87%AB%F0%9F%87%B7%20%40NamiraConfigs
 vless://4a677799-92e2-41bf-88be-b84edfe2820a@196.240.125.236:8443?flow=xtls-rprx-vision&security=tls&sni=api-v1-6b182f95.sirius.com.de&alpn=h2&fp=chrome#%F0%9F%87%B3%F0%9F%87%B1%20%40NamiraConfigs
@@ -293,5 +295,3 @@ vless://2b884bbc-5674-4360-a782-62189b5ec314@130.78.23.12:443?flow=xtls-rprx-vis
 vless://2da6f6f7-11fc-4410-a10a-8536c18ddad8@panel.jeprost.ir:2083?fp=chrome&pbk=llKlcNb9vVsBclt6U2Q9hhTln9jYZGuqW9-fM3s7yX8&security=reality&sid=24d489f3&sni=www.samsung.com&spx=%2F2b81df90ae118f4&support-x25519mlkem768=true#%40NamiraConfigs
 vless://5955f26c-fff9-0001-9580-0fc53f202ae8@dev.rivenbrook.com:22?encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&host=chess.com&headerType=http#%F0%9F%87%B3%F0%9F%87%B1%20%40NamiraConfigs
 vless://adef9c8a-7d40-45c6-86a5-83aa26990e25@196.198.111.205:8443?security=tls&flow=xtls-rprx-vision&sni=6b128932-v4.cervantes.org.uk#%F0%9F%87%AB%F0%9F%87%AE%20%40NamiraConfigs
-vless://8793f8fd-aa01-00ff-b0a9-8d8decfa120b@dev.rivenbrook.com:22?encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&host=chatgpt.com&headerType=http#%F0%9F%87%A9%F0%9F%87%AA%20%40NamiraConfigs
-vless://829550b4-590f-4394-a72e-18028629a1fb@135.126.12.79:443?fp=firefox&path=/ws&security=tls&sni=netherlands.please-ne-bante.site&type=ws#%F0%9F%87%B3%F0%9F%87%B1%20%40NamiraConfigs
