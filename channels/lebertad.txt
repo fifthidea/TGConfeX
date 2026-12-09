@@ -1,3 +1,7 @@
+vless://adef9c8a-7d40-45c6-86a5-83aa26990e25@196.198.111.230:8443?security=tls&encryption=none&headerType=none&fp=firefox&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=6b128932-v4.cervantes.org.uk#Config
+vless://f565b716-3691-4ee9-ab81-e54f43ae4f92@nln66.mobileemdad.top:443?security=reality&encryption=none&pbk=PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ&headerType=none&fp=ios&type=tcp&flow=xtls-rprx-vision&sni=delivery.mp.microsoft.com&sid=cbe2503ffd040d#Config
+vless://bf4a73fb-a07f-4e76-9d60-254347aebea1@48.102.143.105:8443?fp=firefox&mode=gun&pbk=ToEUItAN5Af4NmizWY-S0D94mBxAf60mCxOa2Ogm33I&security=reality&serviceName=api&sni=chatgpt.com&type=grpc#Config
+vless://f565b716-3691-4ee9-ab81-e54f43ae4f92@trt6.mobileemdad.top:443?security=tls&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=trt6.mobileemdad.top#Config
 vless://f565b716-3691-4ee9-ab81-e54f43ae4f92@sv1.nonpath.ir:42538?security=&encryption=mlkem768x25519plus.native.0rtt.AVXFMcglKPJZWipMVvK2BeYTTGe4QD6Z1Srm7d7Q5Bk&host=tgju.org&headerType=http&type=tcp&flow=xtls-rprx-vision#Config
 vless://db34fe50-273f-4528-8ba5-12c08d703c45@welovefoxy.ir:27418?encryption=none&flow=xtls-rprx-vision&fp=safari&pbk=NK6XDLgB4fTDPA0MrAbMO1lI-abil9GMoVwonnzW5U8&security=reality&sid=eb2bfec80e&sni=www.sony.hr&spx=/936840c3777800d&support-x25519mlkem768=true&type=tcp#Config
 vmess://eyJhZGQiOiIxODguMTE0Ljk2LjMiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiNjA0NDE1NDgtYjY4ZS00M2IyLTgxOTEtZTNiODg0YmU0YjNjIiwibmV0Ijoid3MiLCJwYXRoIjoiXC9sTW5zWlVONFwvIiwicG9ydCI6Ijg0NDMiLCJwcyI6IkNvbmZpZyAzIC0gQGxlYmVydGFkIiwic2N5IjoiYXV0byIsInNuaSI6InYycmF5MS5kb3phcHAueHl6IiwidGxzIjoidGxzIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9
@@ -489,7 +493,3 @@ vless://6bdb99f8-ff57-48de-bc83-f81339e95337@45.95.169.31:443?sni=cloud-3ijg.sag
 vless://6bdb99f8-ff57-48de-bc83-f81339e95337@shop-2pbd.sagereef.org:443?sni=shop-2pbd.sagereef.org&alpn=h2&type=grpc&serviceName=mobile.api.Event&fp=firefox&security=tls#Config
 vless://7a23916f-217d-4121-af44-b6f0f9ee31a6@assets.mediahubcorp.uk:443?alpn=h2&encryption=none&security=tls&serviceName=media.v2.ObjectService&sni=assets.mediahubcorp.uk&type=grpc#Config
 vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.39.145.86:22222?encryption=none&security=none&type=tcp#Config
-vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.39.145.86:22223?encryption=none&security=none&type=tcp#Config
-vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.39.145.86:22224?encryption=none&security=none&type=tcp#Config
-vless://cda0862a-0f87-4be9-8ed8-1d0c9e382839@196.196.148.85:443?security=reality&sni=5d0319t.nl7.h1clayd.click&type=tcp&fp=firefox&pbk=l-GzBDuNuhnjxoRlZqKvT7jAt_sbVAxhGFsAttO5kXs&sid=361d0dd59c70516f#Config
-vless://525d0004-f81a-49bb-bfab-4fe8e1a8b1ae@tr.subscriptionservice.ir:8443?security=&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&host=play.googleapis.com&headerType=http&type=tcp#Config
