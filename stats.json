@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/21 03:04",
+    "updated": "1405/09/21 03:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2555,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8623,
-        "sub-full-echless": 8623,
-        "ir": 1702,
-        "ir-echless": 1702,
-        "ir-actual": 1453,
+        "sub-full": 8618,
+        "sub-full-echless": 8618,
+        "ir": 1698,
+        "ir-echless": 1698,
+        "ir-actual": 1449,
         "decoded": 596
     },
     "channels": {
@@ -23,12 +23,12 @@
         "ConfigsHUB": {
             "configs": 1274,
             "active": true,
-            "last_config": "1405/09/21 02:53"
+            "last_config": "1405/09/21 03:08"
         },
         "TheFreeConfigs": {
-            "configs": 1192,
+            "configs": 1191,
             "active": true,
-            "last_config": "1405/09/21 02:49"
+            "last_config": "1405/09/21 03:11"
         },
         "persianvpnhub": {
             "configs": 498,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 295,
             "active": true,
-            "last_config": "1405/09/21 03:00"
+            "last_config": "1405/09/21 03:10"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -118,7 +118,7 @@
         "iranconnecting": {
             "configs": 966,
             "active": true,
-            "last_config": "1405/09/21 02:53"
+            "last_config": "1405/09/21 03:08"
         },
         "CafeTweetFa": {
             "configs": 984,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 394,
             "active": true,
-            "last_config": "1405/09/21 02:45"
+            "last_config": "1405/09/21 03:12"
         },
         "vpnfail_v2ray": {
             "configs": 988,
             "active": true,
-            "last_config": "1405/09/21 03:00"
+            "last_config": "1405/09/21 03:10"
         },
         "CryptoBooster2026": {
             "configs": 90,
