@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/20 19:34",
+    "updated": "1405/09/20 19:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2555,
@@ -7,12 +7,12 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8624,
-        "sub-full-echless": 8624,
-        "ir": 1678,
-        "ir-echless": 1678,
-        "ir-actual": 1426,
-        "decoded": 406
+        "sub-full": 8628,
+        "sub-full-echless": 8628,
+        "ir": 1680,
+        "ir-echless": 1680,
+        "ir-actual": 1428,
+        "decoded": 410
     },
     "channels": {
         "ConfigsHUB2": {
@@ -21,9 +21,9 @@
             "last_config": "1405/04/15 20:37"
         },
         "ConfigsHUB": {
-            "configs": 1251,
+            "configs": 1250,
             "active": true,
-            "last_config": "1405/09/20 19:30"
+            "last_config": "1405/09/20 19:46"
         },
         "TheFreeConfigs": {
             "configs": 1193,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 294,
             "active": true,
-            "last_config": "1405/09/20 19:29"
+            "last_config": "1405/09/20 19:39"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -93,7 +93,7 @@
         "NamazVPN": {
             "configs": 1989,
             "active": true,
-            "last_config": "1405/09/20 19:20"
+            "last_config": "1405/09/20 19:38"
         },
         "SOSkeyNET": {
             "configs": 1967,
@@ -108,22 +108,22 @@
         "chillguy_vpn": {
             "configs": 981,
             "active": true,
-            "last_config": "1405/09/20 19:26"
+            "last_config": "1405/09/20 19:46"
         },
         "filembad": {
             "configs": 980,
             "active": true,
-            "last_config": "1405/09/20 19:25"
+            "last_config": "1405/09/20 19:46"
         },
         "iranconnecting": {
-            "configs": 962,
+            "configs": 960,
             "active": true,
-            "last_config": "1405/09/20 19:30"
+            "last_config": "1405/09/20 19:46"
         },
         "CafeTweetFa": {
             "configs": 985,
             "active": true,
-            "last_config": "1405/09/20 19:30"
+            "last_config": "1405/09/20 19:47"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 496,
             "active": true,
-            "last_config": "1405/09/20 19:29"
+            "last_config": "1405/09/20 19:44"
         },
         "meliproxyy": {
             "configs": 499,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 394,
             "active": true,
-            "last_config": "1405/09/20 19:29"
+            "last_config": "1405/09/20 19:45"
         },
         "vpnfail_v2ray": {
             "configs": 986,
             "active": true,
-            "last_config": "1405/09/20 19:30"
+            "last_config": "1405/09/20 19:44"
         },
         "CryptoBooster2026": {
             "configs": 90,
@@ -176,22 +176,22 @@
             },
             "ConfigsHUB": {
                 "active": true,
-                "last_config": "1405/09/20 19:23",
+                "last_config": "1405/09/20 19:38",
                 "files_downloaded": 200
             }
         },
         "status": "updated",
         "files_downloaded": 200,
         "files_attempted": 200,
-        "files_with_txt_output": 189,
-        "configs_extracted": 2164,
+        "files_with_txt_output": 188,
+        "configs_extracted": 2191,
         "raw_json": {
-            "json_blocks_found": 39,
-            "json_profiles_found": 862,
-            "json_configs_converted": 861,
+            "json_blocks_found": 38,
+            "json_profiles_found": 852,
+            "json_configs_converted": 851,
             "json_configs_unsupported": 1
         },
-        "configs_valid": 2155,
-        "configs_unique": 406
+        "configs_valid": 2182,
+        "configs_unique": 410
     }
 }
