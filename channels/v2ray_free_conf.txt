@@ -1,3 +1,4 @@
+vless://9900b5a6-b584-433b-80f9-6fb63cf28a1d@194.113.106.211:20115?type=grpc&security=tls&fp=firefox&sni=multilocation.voskvpn.ru&mode=gun&serviceName=vosk-grpc#filembad-316
 vless://9c26c094-b48e-4be7-9c91-f960daace09a@144.31.171.12:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&allowInsecure=0&sni=pl2.omgcloud.ru#filembad-323
 vless://c3a8fe3a-5203-44dd-b301-28815e71dcf6@18.66.102.2:443?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&host=d1e9fnf0ed132r.cloudfront.net&fp=chrome&type=ws&sni=d1e9fnf0ed132r.cloudfront.net#filembad-392
 vless://0e1901cc-77b0-4415-b17f-bb2cc45a9a4b@trn32.mobileemdad.top:443?security=reality&encryption=none&pbk=PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ&headerType=none&fp=ios&type=tcp&flow=xtls-rprx-vision&sni=delivery.mp.microsoft.com&sid=377d#canfingV2rayNG-123
@@ -391,4 +392,3 @@ vless://d5b9b669-40f8-4cbb-9920-073e63301391@177.1.189.70:2083?security=reality&
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.189:8080#filembad-39
 vless://51a0af77-a60c-4d9b-81a4-f50e1b38d90b@104.16.205.122:2087?fp=chrome&host=sfsmzggh4hyy2i-0oy5s5dtmkjv2nam6.pages.dev&path=%2F&security=tls&sni=sfsmzggh4hyy2i-0oy5s5dtmkjv2nam6.pages.dev&type=ws#filembad-210
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.185:8080#filembad-38
-ss://chacha20-ietf-poly1305:4a2rfixophdjffa8KVA4Aa@193.29.139.234:8080#canfingV2rayNG-91
