@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/21 04:34",
+    "updated": "1405/09/21 04:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2555,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8611,
-        "sub-full-echless": 8611,
-        "ir": 1701,
-        "ir-echless": 1701,
-        "ir-actual": 1452,
+        "sub-full": 8609,
+        "sub-full-echless": 8609,
+        "ir": 1700,
+        "ir-echless": 1700,
+        "ir-actual": 1451,
         "decoded": 596
     },
     "channels": {
@@ -23,12 +23,12 @@
         "ConfigsHUB": {
             "configs": 1273,
             "active": true,
-            "last_config": "1405/09/21 04:23"
+            "last_config": "1405/09/21 04:38"
         },
         "TheFreeConfigs": {
             "configs": 1190,
             "active": true,
-            "last_config": "1405/09/21 04:17"
+            "last_config": "1405/09/21 04:39"
         },
         "persianvpnhub": {
             "configs": 498,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 297,
             "active": true,
-            "last_config": "1405/09/21 04:27"
+            "last_config": "1405/09/21 04:37"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -113,12 +113,12 @@
         "filembad": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/09/21 04:25"
+            "last_config": "1405/09/21 04:35"
         },
         "iranconnecting": {
             "configs": 965,
             "active": true,
-            "last_config": "1405/09/21 04:23"
+            "last_config": "1405/09/21 04:44"
         },
         "CafeTweetFa": {
             "configs": 984,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 394,
             "active": true,
-            "last_config": "1405/09/21 04:32"
+            "last_config": "1405/09/21 04:40"
         },
         "vpnfail_v2ray": {
             "configs": 988,
             "active": true,
-            "last_config": "1405/09/21 04:25"
+            "last_config": "1405/09/21 04:40"
         },
         "CryptoBooster2026": {
             "configs": 90,
