@@ -1,3 +1,4 @@
+vless://9cb270cb-c2c2-4a1b-bd89-6da68541f51f@104.194.145.26:35546?encryption=none&security=none&type=tcp#Config
 vless://2647a7d7-a909-44b4-a670-684620df1c3a@dgmhuqm87ko3p.cloudfront.net:443?security=tls&alpn=http/1.1&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=dgmhuqm87ko3p.cloudfront.net#Config
 vless://c3a8fe3a-5203-44dd-b301-28815e71dcf6@d1vz8dy683j0c3.cloudfront.net:443?path=/&security=tls&alpn=http/1.1&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=d1vz8dy683j0c3.cloudfront.net#Config
 vless://3716f057-f2d3-4924-8998-7a5729af7304@81.90.17.116:777?mode=gun&security=reality&encryption=none&pbk=gZOtLZfYWKRYVhsOy4Ks9-mxZRxRyQ3BTpSUOsKafyU&fp=chrome&spx=/eeda1cd407bec81&type=grpc&sni=it.nvidia.com&sid=8a0cce76#Config
@@ -493,4 +494,3 @@ vless://d10ea503-b527-4b00-8636-bdf5d44845af@dr.lezzatflow.ir:8080?security=tls&
 vless://de5cba37-6808-4f66-ae1f-184d51af0ed6@static.134.247.222.5.clients.your-server.de:443?security=tls&alpn=h2,http/1.1&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=static.149.116.98.91.clients.your-server.de#Config
 vless://7eade002-2405-43cd-8702-7c17e78ecbf7@45.198.0.244:443?security=reality&encryption=none&pbk=FiuQgYIDbCD-XwIkJSRNRmzUAlxx2rhfeYgTQlE9mX4&fp=chrome&type=grpc&serviceName=grpc&sni=dl.google.com#Config
 vless://6bdb99f8-ff57-48de-bc83-f81339e95337@95.129.236.149:443?path=/gateway/v1/ws/ed538a1fa54bd54fb14352a847675357?ed#Telegram---&security=tls&alpn=http/1.1&encryption=none&insecure=0&fp=firefox&type=ws&allowInsecure=0&sni=d.nehtar.ru#Config
-vless://a3d18bab-1760-4002-8d81-41cb3b9fa77a@199.195.254.136:27393?security=reality&encryption=none&pbk=QNCSQOamj8nmYHLUNfsQ9ZhwexU5eGUW3TiNGzCxl3w&headerType=none&fp=chrome&type=tcp&sni=www.apple.com&sid=a827c5c49e9bcf48#Config
