@@ -1,3 +1,4 @@
+vless://73aeeec0-6f08-4712-b6b8-dc37bcb434d6@107.181.112.129:1080?encryption=none&security=none&type=tcp&headerType=none#Config
 vless://ce8697fc-7075-46c8-ba52-52b4f5d75f5d@web2.webbaz.pw:2096?alpn=h2&encryption=none&fp=chrome&host=web2.webbaz.pw&path=/&security=tls&sni=web2.webbaz.pw&type=ws#Config
 vless://0e1901cc-77b0-4415-b17f-bb2cc45a9a4b@nln10.mobileemdad.top:443?security=reality&encryption=none&pbk=PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ&headerType=none&fp=ios&type=tcp&flow=xtls-rprx-vision&sni=delivery.mp.microsoft.com&sid=e8f4426268c05621#Config
 vless://49c8cbe7-52d0-4f82-b013-9fe5d0ffe504@195.216.168.74:8080?encryption=mlkem768x25519plus.native.0rtt._qY-brAcMXtzprRGmtNR-3jlCCnlvdg7Lg-v4pbGFE0&headerType=http&host=digikala.com&path=/@VPN_KING_V2RAY&security=none&type=tcp#Config
@@ -487,4 +488,3 @@ vless://fe46a700-2331-4940-9b05-21c9d5ae87b1@194.55.245.93:443?flow=xtls-rprx-vi
 vless://cfc856cf-f830-4f58-889c-11a7af76784e@88.210.12.89:443?security=reality&encryption=none&pbk=cJtOUwICAL-4Ktc_2r7jZBSSHtKJvP9xVLggSPAcXTc&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=n4k8s2u3p7.kaspers.icu&sid=2e7feb84#Config
 vless://77fe9ae4-4f51-407e-bfe5-26ea32988f98@103.112.70.144:42812?security=reality&encryption=none&pbk=rQ9qSUUEQCECErU7IKTfEg_EQ1ZSyQUoSxiOLACaJ0E&type=grpc&serviceName=9d0812dacc59&sni=pl3.jetstoreapp.ru&sid=d43a51d6b0196f97#Config
 vless://77fe9ae4-4f51-407e-bfe5-26ea32988f98@103.112.70.144:32812?security=reality&encryption=none&pbk=rQ9qSUUEQCECErU7IKTfEg_EQ1ZSyQUoSxiOLACaJ0E&type=grpc&serviceName=9d0812dacc59&sni=pl2.jetstoreapp.ru&sid=d43a51d6b0196f97#Config
-vless://1c8a8bf6-f6a6-40a4-a573-4db5010b2bd2@179.254.166.3:443?security=tls&encryption=none&insecure=0&fp=firefox&type=grpc&serviceName=/grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo/&allowInsecure=0&sni=graphregion.cleanfoodshop.org#Config
