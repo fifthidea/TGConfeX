@@ -1,3 +1,4 @@
+vless://6a1706a3-8e0d-40cc-ace9-377428207b71@ci.cloudof1.ir:2053?encryption=none&security=none&type=tcp#Config
 vless://3d8554fe-5048-49cb-851c-b5f7074dd83b@146.103.43.15:9543?security=reality&flow=xtls-rprx-vision&sni=storage.yandexcloud.net&type=tcp&fp=firefox&pbk=M6Ck7wUfOLhQl4582CBnaXwscPEP6SCpdEkUDzoj4Fc&sid=123abcdf#Config
 vless://154c54e0-028d-4c8a-9512-7ad1588cce2a@176.122.158.11:2087?encryption=none&flow=xtls-rprx-vision&fp=&pbk=dV6-Xn1FCpiYvbJ1o79HjMr0IJg29xacSQcaD4jeKAM&security=reality&sid=f8d85e1a92219c3c&sni=www.cloudflare.com&type=tcp#Config
 vless://2d0e52a0-2600-46a2-9b98-14ac868ce341@153.56.231.178:443?encryption=none&fp=&pbk=N9wHuvC1zMMFD704if4BR6IkKfSXDSraM4QvDs6Dk2k&security=reality&sid=5d790b096b251cd7&sni=6d0d3ct.se5.h1clayd.shop&type=tcp#Config
@@ -492,4 +493,3 @@ vless://4bc774b9-d313-4db1-badf-8c11fca077ac@hozix.ge.takrah.xyz:22?encryption=m
 vless://f6028ad8-72f3-475e-b779-eefc29d67e57@45.95.96.149:443?security=reality&sni=cdn-de14.sherlok.bar&fp=firefox&pbk=v2qmORojebzs_Mg2T_9W7akldmEOgJHuvwDE03hNkXc&sid=7ba297&type=xhttp&path=/edge/de14/&mode=packet-up#Config
 vless://00754787-07b0-f4b2-912e-a73ac0adcfb0@130.49.10.5:8443?mode=gun&security=reality&encryption=none&pbk=skXBkyphBIt0TWVM0R5U3U-8UG0cuW00ONkaQpJ-OxU&fp=chrome&type=grpc&serviceName=TunService&sni=download.nvidia.com#Config
 vless://97e0ea78-67ae-4984-8a14-a7d1a51e58de@146.75.59.186:443?pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&security=tls&encryption=none&insecure=0&host=copy_az_channel_NUFiLTER_6i.global.ssl.fastly.net.&type=ws&allowInsecure=0&sni=cdn.akamai.steamstatic.com#Config
-vless://00754787-07b0-f4b2-912e-a73ac0adcfb0@130.49.10.4:443?path=/&security=reality&encryption=none&pbk=4g8R0-Acc1LjppgvUopldH0Wg3JA2tPXvYB96aJnigo&fp=chrome&type=xhttp&sni=res.cdn.office.net#Config
