@@ -20,7 +20,7 @@ A GitHub Actions project that collects V2Ray/Xray share links from configured Te
 - Excludes inactive text channels from merged subscriptions while retaining their individual channel files.
 - Classifies Iranian-related configurations using `server`, `host`, `sni`, DNS results, and Iranian IP ranges.
 - Generates ECHLess variants by removing only the `ech` query parameter.
-- Optionally uploads two required and one optional Base64 file to Rubika, with a two-hour guard stored in GitHub (`last_rubika_upload_time.json`).
+- Optionally uploads two required and one optional Base64 file to Rubika, with a three-hour guard stored in GitHub (`last_rubika_upload_time.json`).
 - Commits generated subscriptions before the optional Rubika step; Rubika failures do not undo the GitHub commit.
 
 ## Workflow overview
@@ -31,7 +31,7 @@ A GitHub Actions project that collects V2Ray/Xray share links from configured Te
 2. **Decode NPV files** — `extract_pantegnos.py` downloads configured `.npvt`/`.npvs` attachments, runs Pantegnos once for the batch, extracts share links and raw JSON, converts supported profiles, and updates decoded subscriptions. This stage is optional (`continue-on-error`).
 3. **Commit and push** — changed files under `sub/`, `channels/`, `stats.json`, and `dns_cache.json` are committed.
 4. **Rubika mirror** — `send_to_rubika.py` runs after successful generation and commit. It is optional and non-blocking.
-5. **Save upload time** — after a successful Rubika batch, the workflow commits the updated `last_rubika_upload_time.json` so later runs can enforce the two-hour interval.
+5. **Save upload time** — after a successful Rubika batch, the workflow commits the updated `last_rubika_upload_time.json` so later runs can enforce the three-hour interval.
 
 The workflow enables `workflow_dispatch`. Its built-in cron schedule is commented out; Cloudflare Worker scheduling is recommended. See [Scheduling](#scheduling).
 
@@ -376,7 +376,7 @@ The Rubika integration is an alternative delivery path when github is inaccessib
 
 If either required file is missing, the batch is skipped. No other files are sent.
 
-## Two-hour upload guard for Rubika uploads
+## Three-hour upload guard for Rubika uploads
 
 This is a practical repeat-reduction measure to avoid getting flagged, not a guarantee against Rubika rate limits or account restrictions. 
 
@@ -384,7 +384,7 @@ The interval is managed by GitHub, not by reading Rubika Saved Messages:
 
 - `last_rubika_upload_time.json` stores the last successful batch time (UTC and Tehran local time) and the filenames uploaded.
 - If the JSON file does not exist, the first upload is allowed.
-- If less than two hours have passed, the batch is skipped before opening the Rubika session. The interval is controlled by `UPLOAD_INTERVAL_SECONDS` in `send_to_rubika.py`.
+- If less than three hours have passed, the batch is skipped before opening the Rubika session. The interval is controlled by `UPLOAD_INTERVAL_SECONDS` in `send_to_rubika.py`.
 - The timestamp is updated and committed only after every selected file has uploaded successfully. A failed file does not advance the timer.
 - If the final date/time message fails after all files were uploaded, the upload time is still saved; this prevents the next run from sending the same files again.
 
@@ -393,8 +393,6 @@ Files are sent sequentially. The uploader uses its configured timeout/retry hand
 After a successful batch, the uploader sends a separate message containing the Jalali date and Tehran local time.
 
 ## Setup rubika as mirror
-
-, not in GitHub Actions:
 
 Download `rubika-login.py` from this repo. Then Run these steps on a trusted local computer:
 
@@ -428,8 +426,8 @@ The workflow installs `rubpy==7.3.4`. The runner reconstructs the `.rp` file in 
 | Channel is missing from the merged subscription | Check `stats.json` → `channels` → `active` and `last_config`; it may have no recent supported link. |
 | Pantegnos produces no new output | Check `stats.json` → `pantegnos` and Actions logs. The newest file may be old, unsupported, password-protected, or undecodable; previous decoded output is retained when no new valid links are produced. |
 | Raw JSON profiles are skipped | Check `pantegnos.raw_json.json_configs_unsupported`; not every profile can be represented as a standard share URI. |
-| Rubika upload is skipped | Check that both required files exist, `RUBIKA_SESSION_BASE64` is set, and at least two hours have passed since the last successful batch in `last_rubika_upload_time.json`. |
-| Rubika upload fails | Check the Rubpy session, network/timeout errors, and Actions logs. A failed batch does not advance the two-hour timer. |
+| Rubika upload is skipped | Check that both required files exist, `RUBIKA_SESSION_BASE64` is set, and at least three hours have passed since the last successful batch in `last_rubika_upload_time.json`. |
+| Rubika upload fails | Check the Rubpy session, network/timeout errors, and Actions logs. A failed batch does not advance the three-hour timer. |
 | GitHub updates but Rubika does not | Expected: the GitHub commit is performed first, and the Rubika mirror is optional. |
 
 ## Security
