@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/22 05:34",
+    "updated": "1405/09/22 05:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2555,
@@ -9,9 +9,9 @@
     "subscriptions": {
         "sub-full": 8578,
         "sub-full-echless": 8578,
-        "ir": 1682,
-        "ir-echless": 1682,
-        "ir-actual": 1475,
+        "ir": 1683,
+        "ir-echless": 1683,
+        "ir-actual": 1476,
         "decoded": 505
     },
     "channels": {
@@ -23,12 +23,12 @@
         "ConfigsHUB": {
             "configs": 1243,
             "active": true,
-            "last_config": "1405/09/22 05:23"
+            "last_config": "1405/09/22 05:38"
         },
         "TheFreeConfigs": {
             "configs": 1191,
             "active": true,
-            "last_config": "1405/09/22 05:13"
+            "last_config": "1405/09/22 05:35"
         },
         "persianvpnhub": {
             "configs": 497,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 295,
             "active": true,
-            "last_config": "1405/09/22 05:30"
+            "last_config": "1405/09/22 05:40"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -113,12 +113,12 @@
         "filembad": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/09/22 05:15"
+            "last_config": "1405/09/22 05:45"
         },
         "iranconnecting": {
             "configs": 947,
             "active": true,
-            "last_config": "1405/09/22 05:23"
+            "last_config": "1405/09/22 05:38"
         },
         "CafeTweetFa": {
             "configs": 987,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 392,
             "active": true,
-            "last_config": "1405/09/22 05:31"
+            "last_config": "1405/09/22 05:45"
         },
         "vpnfail_v2ray": {
             "configs": 989,
             "active": true,
-            "last_config": "1405/09/22 05:27"
+            "last_config": "1405/09/22 05:43"
         },
         "CryptoBooster2026": {
             "configs": 84,
