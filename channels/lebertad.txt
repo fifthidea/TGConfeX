@@ -1,3 +1,7 @@
+vless://18805ff3-b420-45de-af18-93be14024ae8@47.251.25.74:443?security=reality&encryption=none&pbk=H56cOJhw0xw76lDEpt7IuJJmVGemK6_CK34KtHwDMX8&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=www.amazon.com#Config
+vless://3c100886-f0c3-49da-9b0d-626201511d35@sos.zompen.ir:2087?pcs=3e0818a513cbaca9222e4caab62116db19a88139c57fdb34d8d4e9559378efd4&alpn=h2
+vless://3c100886-f0c3-49da-9b0d-626201511d35@sos.zompen.ir:2087?mode=auto&pcs=3e0818a513cbaca9222e4caab62116db19a88139c57fdb34d8d4e9559378efd4&path=/BetForward?ed#_NET&security=tls&encryption=none&extra={
+vless://4d309e74-dd6a-00ff-965c-9101d101efc1@dev.rivenbrook.com:22?security=none&encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&host=chatgpt.com&headerType=http&type=tcp#Config
 vless://59ed5dac-c8c3-4bbd-b131-c3f8207227d1@ir.rivats.ir:443?path=/x&security=tls&encryption=none&host=ir.rivats.ir&type=ws#Config
 vless://e96510be-5a66-4f4f-6890-b29b6e136770@a2.celvixo.ir:2087?pcs=ae565be78d94f7c8ddccec9db80e3f2eded3b3c3be8aaf9a8d35990f3d4c3af3&alpn=h2,http/1.1,h3&fp=chrome&type=xhttp&sni=a2.celvixo.ir&mode=auto&path=/BetForward&security=tls&encryption=none&extra={
 vless://a6730fb5-a88f-4e9d-992d-e11d19c370d9@48.102.143.203:2223?security=reality&encryption=none&pbk=nHfdUamQNwmHejyJvMyQvvqI2sBfkX_g4YfJfIOxGCU&fp=chrome&type=grpc&sni=www.oxaeprivett.online&sid=a1b2c3d4e5f603#Config
@@ -490,7 +494,3 @@ vless://d53e711e-8bca-4dd1-2145-836c8a613464@game.celvixo.ir:2087?encryption=non
 vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.134.39.227:22224?encryption=none&security=none&type=tcp#Config
 vless://aa13b6cc-94c9-4590-a1b8-7d387340346a@85.190.231.198:8080?security=none&encryption=mlkem768x25519plus.native.0rtt.qS-2gxYSt-7-gpKDmNYTGOWneWYA8JFOU9Ko2n7UKxM&host=tgju.org&headerType=http&type=tcp#Config
 vless://c3a8fe3a-5203-44dd-b301-28815e71dcf6@ipfaast3.kingmna.com:443?mode=auto&pcs=CD6E838B9BFE31CAB8B3D5C858B0D6223FE84ECE236C1FDB281BE93C302E1E6E&path=/&security=tls&encryption=none&insecure=0&host=bqae5x9t68mu.global.ssl.fastly.net&fp=chrome&type=xhttp&allowInsecure=0&sni=office.net#Config
-vless://c3a8fe3a-5203-44dd-b301-28815e71dcf6@ipfaast1.kingmna.com:443?mode=auto&pcs=CD6E838B9BFE31CAB8B3D5C858B0D6223FE84ECE236C1FDB281BE93C302E1E6E&path=/&security=tls&encryption=none&insecure=0&host=wikskz8rytdd.global.ssl.fastly.net&fp=chrome&type=xhttp&allowInsecure=0&sni=office.net#Config
-vless://255dbc5b-339c-4b8c-aa59-ffb65af344bd@login.arakphone.ir:13323?security=reality&encryption=mlkem768x25519plus.native.0rtt.HA2Limh_x-YBQpCkBZyhz2-FjRnrTTokRpcP46QuxBc&pbk=xYXiowxhfgwNogSMqKj_TsGB8xJ7mMcXqJPkWnxhj2o#Config
-vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.134.39.227:22222?encryption=none&security=none&type=tcp#Config
-vless://255dbc5b-339c-4b8c-aa59-ffb65af344bd@login.arakphone.ir:52108?security=reality&encryption=mlkem768x25519plus.native.0rtt.m43thfjLmoAtpQYhuTqORTrN2hKV2_5wbO8joK0dkTI&pbk=wN0rhCZIOhK--scag8LhnrEk5eDgEUQWat61ZtFcsj0&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=farsroid.ir&sid=7e1e2243074d2aef#Config
