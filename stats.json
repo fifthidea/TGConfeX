@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/25 11:34",
+    "updated": "1405/09/25 11:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,12 +7,12 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8146,
-        "sub-full-echless": 8145,
+        "sub-full": 8144,
+        "sub-full-echless": 8143,
         "ir": 1588,
         "ir-echless": 1588,
         "ir-actual": 1404,
-        "decoded": 478
+        "decoded": 576
     },
     "channels": {
         "ConfigsHUB2": {
@@ -21,14 +21,14 @@
             "last_config": "1405/04/15 20:37"
         },
         "ConfigsHUB": {
-            "configs": 1115,
+            "configs": 1109,
             "active": true,
-            "last_config": "1405/09/25 11:31"
+            "last_config": "1405/09/25 11:41"
         },
         "TheFreeConfigs": {
             "configs": 1193,
             "active": true,
-            "last_config": "1405/09/25 11:14"
+            "last_config": "1405/09/25 11:36"
         },
         "persianvpnhub": {
             "configs": 496,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 296,
             "active": true,
-            "last_config": "1405/09/25 11:21"
+            "last_config": "1405/09/25 11:41"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -93,7 +93,7 @@
         "NamazVPN": {
             "configs": 1982,
             "active": true,
-            "last_config": "1405/09/25 11:23"
+            "last_config": "1405/09/25 11:45"
         },
         "SOSkeyNET": {
             "configs": 1982,
@@ -108,22 +108,22 @@
         "chillguy_vpn": {
             "configs": 981,
             "active": true,
-            "last_config": "1405/09/25 11:31"
+            "last_config": "1405/09/25 11:33"
         },
         "filembad": {
             "configs": 985,
             "active": true,
-            "last_config": "1405/09/25 11:26"
+            "last_config": "1405/09/25 11:45"
         },
         "iranconnecting": {
             "configs": 928,
             "active": true,
-            "last_config": "1405/09/25 11:31"
+            "last_config": "1405/09/25 11:41"
         },
         "CafeTweetFa": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/09/25 11:30"
+            "last_config": "1405/09/25 11:47"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 497,
             "active": true,
-            "last_config": "1405/09/25 11:32"
+            "last_config": "1405/09/25 11:41"
         },
         "meliproxyy": {
             "configs": 498,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 396,
             "active": true,
-            "last_config": "1405/09/25 11:28"
+            "last_config": "1405/09/25 11:34"
         },
         "vpnfail_v2ray": {
             "configs": 987,
             "active": true,
-            "last_config": "1405/09/25 11:28"
+            "last_config": "1405/09/25 11:46"
         },
         "CryptoBooster2026": {
             "configs": 50,
@@ -176,22 +176,22 @@
             },
             "ConfigsHUB": {
                 "active": true,
-                "last_config": "1405/09/25 11:24",
+                "last_config": "1405/09/25 11:45",
                 "files_downloaded": 200
             }
         },
         "status": "updated",
         "files_downloaded": 200,
         "files_attempted": 200,
-        "files_with_txt_output": 192,
-        "configs_extracted": 1935,
+        "files_with_txt_output": 193,
+        "configs_extracted": 2076,
         "raw_json": {
-            "json_blocks_found": 27,
-            "json_profiles_found": 596,
-            "json_configs_converted": 595,
+            "json_blocks_found": 29,
+            "json_profiles_found": 638,
+            "json_configs_converted": 637,
             "json_configs_unsupported": 1
         },
-        "configs_valid": 1926,
-        "configs_unique": 478
+        "configs_valid": 2067,
+        "configs_unique": 576
     }
 }
