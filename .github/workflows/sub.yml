@@ -1,11 +1,11 @@
+
 name: Update V2Ray Subscription
 
 on:
-  #schedule:
-    #- cron: "*/15 * * * *"
+  # schedule:
+  #   - cron: "*/15 * * * *"
 
-    #thanks to githubs cron trigger delay, i switched to cloudflare worker for better reliability of triggering the workflow on time.
-    #however, the github cron trigger works (with a delay). uncomment two lines after on: if you want this.
+  # Cloudflare Worker triggers this workflow.
   workflow_dispatch:
 
 concurrency:
@@ -18,7 +18,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 #workflow will be killed if 15 minutes is reached on usage
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -55,7 +55,7 @@ jobs:
           fi
           python extract_pantegnos.py
 
-      # Important: commit/push first. Rubika is an optional mirror only.
+      # Commit/push first. Rubika is an optional mirror only.
       - name: Commit and push if changed
         id: commit
         run: |
@@ -75,7 +75,7 @@ jobs:
             git push
           fi
 
-      # This is deliberately after the commit and is non-blocking.
+      # This remains in the Ubuntu job.
       - name: Upload selected files to Rubika Saved Messages
         id: rubika_upload
         if: ${{ success() && steps.generate.outcome == 'success' && steps.commit.outcome == 'success' }}
@@ -89,7 +89,11 @@ jobs:
             exit 0
           fi
 
-          echo "Checking Rubika Data Center connectivity..."
+          echo "=== GitHub Runner Egress Information ==="
+          curl -4 -sS --max-time 15 https://ipinfo.io/json || true
+
+          echo ""
+          echo "=== Checking Rubika Data Centers ==="
 
           python - <<'PY'
           import socket
@@ -130,10 +134,7 @@ jobs:
           python -m pip install --disable-pip-version-check rubpy==7.3.4
           python send_to_rubika.py
 
-      # Persist the upload timestamp only when the Python uploader wrote/updated it.
-      # This also runs after a non-zero uploader exit, so a timestamp already
-      # written after successful document uploads is not lost if the final
-      # informational Rubika message fails.
+      # Persist upload timestamp if it was created/updated.
       - name: Commit Rubika upload timestamp
         if: ${{ !cancelled() && steps.generate.outcome == 'success' && steps.commit.outcome == 'success' }}
         run: |
@@ -150,3 +151,40 @@ jobs:
             git commit -m "Update Rubika last successful upload time"
             git push
           fi
+
+  # Independent network diagnostic job.
+  rubika-network-test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check Runner Egress
+        shell: pwsh
+        run: |
+          Write-Host "=== Windows Runner Egress ==="
+
+          try {
+              Invoke-RestMethod https://ipinfo.io/json |
+                  Format-List
+          }
+          catch {
+              Write-Host "Could not retrieve egress information: $_"
+          }
+
+      - name: Test Rubika Connectivity
+        shell: pwsh
+        run: |
+          $hosts = @(
+              "getdcmess.iranlms.ir",
+              "messengerg2c19.iranlms.ir"
+          )
+
+          foreach ($hostName in $hosts) {
+              Write-Host "`n=== Testing $hostName ==="
+
+              Test-NetConnection `
+                  -ComputerName $hostName `
+                  -Port 443 `
+                  -InformationLevel Detailed |
+                  Format-List ComputerName, RemoteAddress, RemotePort, TcpTestSucceeded
+          }
