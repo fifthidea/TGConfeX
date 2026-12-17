@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/26 04:48",
+    "updated": "1405/09/26 05:03",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8229,
-        "sub-full-echless": 8229,
-        "ir": 1634,
-        "ir-echless": 1634,
-        "ir-actual": 1455,
+        "sub-full": 8228,
+        "sub-full-echless": 8228,
+        "ir": 1633,
+        "ir-echless": 1633,
+        "ir-actual": 1454,
         "decoded": 570
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1193,
             "active": true,
-            "last_config": "1405/09/26 04:28"
+            "last_config": "1405/09/26 04:50"
         },
         "persianvpnhub": {
             "configs": 497,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 296,
             "active": true,
-            "last_config": "1405/09/26 04:45"
+            "last_config": "1405/09/26 04:55"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 996,
             "active": true,
-            "last_config": "1405/09/26 04:26"
+            "last_config": "1405/09/26 04:51"
         },
         "FreakConfig": {
             "configs": 993,
@@ -93,7 +93,7 @@
         "NamazVPN": {
             "configs": 1982,
             "active": true,
-            "last_config": "1405/09/26 04:33"
+            "last_config": "1405/09/26 04:57"
         },
         "SOSkeyNET": {
             "configs": 1983,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 393,
             "active": true,
-            "last_config": "1405/09/26 04:45"
+            "last_config": "1405/09/26 04:53"
         },
         "vpnfail_v2ray": {
             "configs": 989,
             "active": true,
-            "last_config": "1405/09/26 04:43"
+            "last_config": "1405/09/26 05:02"
         },
         "CryptoBooster2026": {
             "configs": 42,
