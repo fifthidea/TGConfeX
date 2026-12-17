@@ -89,6 +89,44 @@ jobs:
             exit 0
           fi
 
+          echo "Checking Rubika Data Center connectivity..."
+
+          python - <<'PY'
+          import socket
+          import ssl
+
+          hosts = [
+              "getdcmess.iranlms.ir",
+              "messengerg2c19.iranlms.ir",
+          ]
+
+          context = ssl.create_default_context()
+
+          for host in hosts:
+              print(f"\nChecking {host}...")
+
+              try:
+                  addresses = socket.getaddrinfo(
+                      host, 443, type=socket.SOCK_STREAM
+                  )
+                  ips = sorted({item[4][0] for item in addresses})
+                  print(f"DNS OK: {', '.join(ips)}")
+              except Exception as exc:
+                  print(f"DNS FAILED: {type(exc).__name__}: {exc}")
+                  continue
+
+              try:
+                  with socket.create_connection(
+                      (host, 443), timeout=12
+                  ) as sock:
+                      with context.wrap_socket(
+                          sock, server_hostname=host
+                      ) as tls:
+                          print(f"TLS OK: {tls.version()}")
+              except Exception as exc:
+                  print(f"CONNECTION FAILED: {type(exc).__name__}: {exc}")
+          PY
+
           python -m pip install --disable-pip-version-check rubpy==7.3.4
           python send_to_rubika.py
 
