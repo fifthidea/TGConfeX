@@ -1,3 +1,6 @@
+vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@217.216.242.7:52014?security=reality&encryption=none&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&headerType=none&fp=random&type=tcp&flow=xtls-rprx-vision&sni=cloudflare.com&sid=d4b7e8c1a9f2b3e5#Config
+vless://743064d5-f1d6-4c04-bc2d-280eb047a750@144.31.171.20:443?mode=gun&security=tls&encryption=none&fp=chrome&type=grpc&sni=pl2.omgcloud.ru#Config
+vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.246.83:445?mode=gun&security=reality&encryption=none&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&fp=firefox&spx=/v/7zpgq7humsv6y&type=grpc&serviceName=grpc&sni=passport.yandex.ru#Config
 vless://95580a09-cce7-4b62-af74-a514083ba9e4@31.77.144.255:8444?mode=stream-one&path=/xh&security=reality&encryption=none&pbk=jgf0wWpgkEJZzu9wu45Ms33SNZpibtx507rpvzfz3mQ&host=www.amd.com&fp=firefox&type=xhttp&sni=www.amd.com&sid=635a76c25a4b1820#Config
 vless://03fcc618-b93d-6796-6aed-8a38c975d581@216.106.187.170:443?security=tls&encryption=none&headerType=none&fp=chrome&type=tcp&sni=kuruish.org#Config
 vless://4777d90d-265b-4927-a0d1-63f36ed1421c@94.241.172.107:443?mode=packet-up&path=/assets/nl02/&security=tls&alpn=h2,http/1.1&encryption=none&fp=chrome&type=xhttp&sni=94.241.172.107#Config
@@ -492,6 +495,3 @@ vless://81cd8b38-b317-486b-a69c-2f826a37554e@195.123.221.36:443?security=reality
 vless://6cf6d70c-c444-4f49-894e-9f33429238b6@141.0.187.4:11443?security=reality&encryption=none&pbk=GPz7dacpjZ5iHT5pbZfYap1vpyt85mNKV7BVW3R92hE&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=141.0.187.4&sid=26ca0f0ba115925d#Config
 vless://d03a2ecc-bf18-4bab-9158-a6a1c62c35ca@45.131.65.250:443?security=reality&encryption=none&pbk=EVmZyqEbtEI8d93h1MkFjNVj-DVZRATr9C1Dh1OODmE&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=modx-au.bachidze.com#Config
 vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@149.40.57.135:52014?security=reality&encryption=none&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&host=cloudflare.com&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=cloudflare.com&sid=d4b7e8c1a9f2b3e5#Config
-vless://43875cea-4940-4e9c-8362-b3858171968f@31.76.30.224:8010?encryption=none&fp=chrome&host=fi1.detectivegame.world&mode=auto&path=/xh&security=tls&sni=fi1.detectivegame.world&type=xhttp#Config
-vless://5929b4e0-b6aa-455e-e56c-466067f05656@game.celvixo.ir:2087?path=/&security=none&encryption=none&host=cp.xelzano.ir&type=ws#Config
-vless://037e2d08-6c9f-47ca-8630-74dc1a5c0b5f@er.netbazshop.ir:2095?encryption=mlkem768x25519plus.native.0rtt.TabHjeS601al3wfKKfJC28cJMVAkVMPGQMGAv0EDvXY&security=reality&type=tcp&headerType=none&sni=play.google.com&fp=chrome&pbk=eGg_7SC2NC0GR37wg9fpuZWCrQ127c3T2RkrpuBgbwc&sid=2211466c12000ee4#Config
