@@ -28,11 +28,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            rubika-requirements.txt
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install telethon jdatetime pytz dnspython
+          python -m pip install -r requirements.txt
 
       - name: Generate subscription
         id: generate
@@ -131,7 +134,7 @@ jobs:
                   print(f"CONNECTION FAILED: {type(exc).__name__}: {exc}")
           PY
 
-          python -m pip install --disable-pip-version-check rubpy==7.3.4
+          python -m pip install --disable-pip-version-check -r rubika-requirements.txt
           python send_to_rubika.py
 
       # Persist upload timestamp if it was created/updated.
