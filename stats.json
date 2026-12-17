@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/26 07:19",
+    "updated": "1405/09/26 07:33",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8207,
-        "sub-full-echless": 8207,
-        "ir": 1621,
-        "ir-echless": 1621,
-        "ir-actual": 1444,
+        "sub-full": 8206,
+        "sub-full-echless": 8206,
+        "ir": 1619,
+        "ir-echless": 1619,
+        "ir-actual": 1442,
         "decoded": 570
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1193,
             "active": true,
-            "last_config": "1405/09/26 07:02"
+            "last_config": "1405/09/26 07:24"
         },
         "persianvpnhub": {
             "configs": 497,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 296,
             "active": true,
-            "last_config": "1405/09/26 07:10"
+            "last_config": "1405/09/26 07:29"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -108,12 +108,12 @@
         "chillguy_vpn": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/09/26 06:26"
+            "last_config": "1405/09/26 07:31"
         },
         "filembad": {
             "configs": 987,
             "active": true,
-            "last_config": "1405/09/26 06:59"
+            "last_config": "1405/09/26 07:26"
         },
         "iranconnecting": {
             "configs": 971,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 393,
             "active": true,
-            "last_config": "1405/09/26 07:16"
+            "last_config": "1405/09/26 07:30"
         },
         "vpnfail_v2ray": {
             "configs": 989,
             "active": true,
-            "last_config": "1405/09/26 07:16"
+            "last_config": "1405/09/26 07:31"
         },
         "CryptoBooster2026": {
             "configs": 42,
