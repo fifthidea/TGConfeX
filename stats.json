@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/27 05:33",
+    "updated": "1405/09/27 05:48",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8369,
-        "sub-full-echless": 8368,
-        "ir": 1558,
-        "ir-echless": 1557,
-        "ir-actual": 1374,
+        "sub-full": 8363,
+        "sub-full-echless": 8362,
+        "ir": 1556,
+        "ir-echless": 1555,
+        "ir-actual": 1372,
         "decoded": 570
     },
     "channels": {
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 297,
             "active": true,
-            "last_config": "1405/09/27 05:29"
+            "last_config": "1405/09/27 05:38"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 491,
             "active": true,
-            "last_config": "1405/09/27 04:37"
+            "last_config": "1405/09/27 05:39"
         },
         "meliproxyy": {
             "configs": 495,
@@ -148,17 +148,17 @@
         "v2ray_dalghak": {
             "configs": 1000,
             "active": true,
-            "last_config": "1405/09/27 04:32"
+            "last_config": "1405/09/27 05:33"
         },
         "v2ray_free_conf": {
             "configs": 393,
             "active": true,
-            "last_config": "1405/09/27 05:24"
+            "last_config": "1405/09/27 05:47"
         },
         "vpnfail_v2ray": {
             "configs": 985,
             "active": true,
-            "last_config": "1405/09/27 05:31"
+            "last_config": "1405/09/27 05:44"
         },
         "CryptoBooster2026": {
             "configs": 32,
