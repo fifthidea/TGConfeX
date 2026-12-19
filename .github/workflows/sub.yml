@@ -191,3 +191,48 @@ jobs:
                   -InformationLevel Detailed |
                   Format-List ComputerName, RemoteAddress, RemotePort, TcpTestSucceeded
           }
+
+      - name: GitHub Runner Egress Information
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          curl -4 -sS --max-time 15 https://ipinfo.io/json || true
+
+      - name: Check Rubika Data Centers
+        shell: bash
+        run: |
+          python - <<'PY'
+          import socket
+          import ssl
+
+          hosts = [
+              "getdcmess.iranlms.ir",
+              "messengerg2c19.iranlms.ir",
+          ]
+
+          context = ssl.create_default_context()
+
+          for host in hosts:
+              print(f"\nChecking {host}...")
+
+              try:
+                  addresses = socket.getaddrinfo(
+                      host, 443, type=socket.SOCK_STREAM
+                  )
+                  ips = sorted({item[4][0] for item in addresses})
+                  print(f"DNS OK: {', '.join(ips)}")
+              except Exception as exc:
+                  print(f"DNS FAILED: {type(exc).__name__}: {exc}")
+                  continue
+
+              try:
+                  with socket.create_connection(
+                      (host, 443), timeout=12
+                  ) as sock:
+                      with context.wrap_socket(
+                          sock, server_hostname=host
+                      ) as tls:
+                          print(f"TLS OK: {tls.version()}")
+              except Exception as exc:
+                  print(f"CONNECTION FAILED: {type(exc).__name__}: {exc}")
+          PY
