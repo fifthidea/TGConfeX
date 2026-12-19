@@ -38,10 +38,10 @@ SESSION_BASE_NAME = "rubika_session"
 TEHRAN_TIMEZONE = "Asia/Tehran"
 UPLOAD_INTERVAL_SECONDS = 3 * 60 * 60  # At least three hours between upload batches.
 UPLOAD_STATE_FILE = Path("last_rubika_upload_time.json")
-UPLOAD_REQUEST_TIMEOUT_SECONDS = 60
-UPLOAD_MAX_RETRIES = 5
-POST_UPLOAD_WAIT_SECONDS = 8
-BETWEEN_FILES_WAIT_SECONDS = 5
+UPLOAD_REQUEST_TIMEOUT_SECONDS = 30
+UPLOAD_MAX_RETRIES = 3
+POST_UPLOAD_WAIT_SECONDS = 5
+BETWEEN_FILES_WAIT_SECONDS = 3
 
 # Check for all known subscription filenames, even when the optional file is
 # absent in the current run. A recent partial upload must also block retries.
