@@ -1,0 +1,67 @@
+name: Test Workflow
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: messenger-test
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            rubika-requirements.txt
+    
+      - name: Test Iranian Messenger Connectivity
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request
+          import urllib.error
+
+          endpoints = {
+              "Bale": "https://tapi.bale.ai/",
+              "Soroush": "https://api.splus.ir/bot",
+              "Eitaa": "https://eitaayar.ir/",
+          }
+
+          for name, url in endpoints.items():
+              try:
+                  request = urllib.request.Request(
+                      url,
+                      headers={"User-Agent": "TGConfeX"}
+                  )
+
+                  with urllib.request.urlopen(
+                      request, timeout=15
+                  ) as response:
+                      print(
+                          f"{name}: CONNECTED "
+                          f"(HTTP {response.status})"
+                      )
+
+              except urllib.error.HTTPError as error:
+                  print(
+                      f"{name}: CONNECTED "
+                      f"(HTTP {error.code})"
+                  )
+
+              except Exception as error:
+                  print(
+                      f"{name}: FAILED "
+                      f"({type(error).__name__}: {error})"
+                  )
+          PY
