@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/29 08:33",
+    "updated": "1405/09/29 08:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8527,
-        "sub-full-echless": 8527,
-        "ir": 1380,
-        "ir-echless": 1380,
-        "ir-actual": 1213,
+        "sub-full": 8530,
+        "sub-full-echless": 8530,
+        "ir": 1373,
+        "ir-echless": 1373,
+        "ir-actual": 1206,
         "decoded": 739
     },
     "channels": {
@@ -21,9 +21,9 @@
             "last_config": null
         },
         "ConfigsHUB": {
-            "configs": 1262,
+            "configs": 1267,
             "active": true,
-            "last_config": "1405/09/29 08:29"
+            "last_config": "1405/09/29 08:44"
         },
         "TheFreeConfigs": {
             "configs": 1193,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 295,
             "active": true,
-            "last_config": "1405/09/29 08:26"
+            "last_config": "1405/09/29 08:46"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -93,7 +93,7 @@
         "NamazVPN": {
             "configs": 1977,
             "active": true,
-            "last_config": "1405/09/29 08:30"
+            "last_config": "1405/09/29 08:38"
         },
         "SOSkeyNET": {
             "configs": 1985,
@@ -108,22 +108,22 @@
         "chillguy_vpn": {
             "configs": 968,
             "active": true,
-            "last_config": "1405/09/29 08:31"
+            "last_config": "1405/09/29 08:36"
         },
         "filembad": {
-            "configs": 962,
+            "configs": 961,
             "active": true,
-            "last_config": "1405/09/29 08:30"
+            "last_config": "1405/09/29 08:35"
         },
         "iranconnecting": {
-            "configs": 905,
+            "configs": 901,
             "active": true,
-            "last_config": "1405/09/29 08:29"
+            "last_config": "1405/09/29 08:44"
         },
         "CafeTweetFa": {
             "configs": 992,
             "active": true,
-            "last_config": "1405/09/29 08:10"
+            "last_config": "1405/09/29 08:34"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -131,9 +131,9 @@
             "last_config": null
         },
         "lebertad": {
-            "configs": 492,
+            "configs": 491,
             "active": true,
-            "last_config": "1405/09/29 05:56"
+            "last_config": "1405/09/29 08:44"
         },
         "meliproxyy": {
             "configs": 496,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 390,
             "active": true,
-            "last_config": "1405/09/29 08:25"
+            "last_config": "1405/09/29 08:42"
         },
         "vpnfail_v2ray": {
             "configs": 982,
             "active": true,
-            "last_config": "1405/09/29 08:30"
+            "last_config": "1405/09/29 08:40"
         },
         "CryptoBooster2026": {
             "configs": 0,
@@ -176,22 +176,22 @@
             },
             "ConfigsHUB": {
                 "active": true,
-                "last_config": "1405/09/29 08:29",
+                "last_config": "1405/09/29 08:44",
                 "files_downloaded": 200
             }
         },
         "status": "updated",
         "files_downloaded": 200,
         "files_attempted": 200,
-        "files_with_txt_output": 196,
-        "configs_extracted": 5651,
+        "files_with_txt_output": 195,
+        "configs_extracted": 5624,
         "raw_json": {
-            "json_blocks_found": 45,
-            "json_profiles_found": 1067,
-            "json_configs_converted": 1067,
+            "json_blocks_found": 44,
+            "json_profiles_found": 1057,
+            "json_configs_converted": 1057,
             "json_configs_unsupported": 0
         },
-        "configs_valid": 5641,
+        "configs_valid": 5614,
         "configs_unique": 739
     }
 }
