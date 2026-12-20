@@ -1,5 +1,5 @@
 {
-    "updated": "1405/09/30 03:04",
+    "updated": "1405/09/30 03:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8639,
-        "sub-full-echless": 8639,
-        "ir": 1493,
-        "ir-echless": 1493,
-        "ir-actual": 1321,
+        "sub-full": 8643,
+        "sub-full-echless": 8643,
+        "ir": 1491,
+        "ir-echless": 1491,
+        "ir-actual": 1319,
         "decoded": 390
     },
     "channels": {
@@ -21,14 +21,14 @@
             "last_config": null
         },
         "ConfigsHUB": {
-            "configs": 1173,
+            "configs": 1178,
             "active": true,
-            "last_config": "1405/09/30 03:00"
+            "last_config": "1405/09/30 03:15"
         },
         "TheFreeConfigs": {
-            "configs": 1192,
+            "configs": 1191,
             "active": true,
-            "last_config": "1405/09/30 02:40"
+            "last_config": "1405/09/30 03:02"
         },
         "persianvpnhub": {
             "configs": 498,
@@ -43,7 +43,7 @@
         "NamiraConfigs": {
             "configs": 291,
             "active": true,
-            "last_config": "1405/09/30 02:54"
+            "last_config": "1405/09/30 03:13"
         },
         "vpnfreev2rayconfig": {
             "configs": 296,
@@ -56,7 +56,7 @@
             "last_config": "1405/09/29 15:25"
         },
         "prrofile_purple": {
-            "configs": 145,
+            "configs": 150,
             "active": true,
             "last_config": "1405/09/29 23:37"
         },
@@ -71,9 +71,9 @@
             "last_config": null
         },
         "DeamNet_proxy": {
-            "configs": 95,
+            "configs": 96,
             "active": true,
-            "last_config": "1405/09/30 03:01"
+            "last_config": "1405/09/30 03:13"
         },
         "Farah_VPN": {
             "configs": 988,
@@ -88,7 +88,7 @@
         "GalaxyMVPN": {
             "configs": 1986,
             "active": true,
-            "last_config": "1405/09/30 02:44"
+            "last_config": "1405/09/30 03:10"
         },
         "NamazVPN": {
             "configs": 1988,
@@ -98,7 +98,7 @@
         "SOSkeyNET": {
             "configs": 1986,
             "active": true,
-            "last_config": "1405/09/30 02:44"
+            "last_config": "1405/09/30 03:10"
         },
         "V2rayBaaz": {
             "configs": 300,
@@ -106,19 +106,19 @@
             "last_config": "1405/09/29 22:32"
         },
         "chillguy_vpn": {
-            "configs": 974,
+            "configs": 972,
             "active": true,
-            "last_config": "1405/09/30 02:56"
+            "last_config": "1405/09/30 03:11"
         },
         "filembad": {
-            "configs": 970,
+            "configs": 967,
             "active": true,
-            "last_config": "1405/09/30 02:55"
+            "last_config": "1405/09/30 03:14"
         },
         "iranconnecting": {
-            "configs": 898,
+            "configs": 895,
             "active": true,
-            "last_config": "1405/09/30 03:00"
+            "last_config": "1405/09/30 03:15"
         },
         "CafeTweetFa": {
             "configs": 993,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 493,
             "active": true,
-            "last_config": "1405/09/30 03:00"
+            "last_config": "1405/09/30 03:08"
         },
         "meliproxyy": {
             "configs": 496,
@@ -148,17 +148,17 @@
         "v2ray_dalghak": {
             "configs": 999,
             "active": true,
-            "last_config": "1405/09/30 01:25"
+            "last_config": "1405/09/30 03:13"
         },
         "v2ray_free_conf": {
             "configs": 394,
             "active": true,
-            "last_config": "1405/09/30 03:02"
+            "last_config": "1405/09/30 03:12"
         },
         "vpnfail_v2ray": {
             "configs": 982,
             "active": true,
-            "last_config": "1405/09/30 03:00"
+            "last_config": "1405/09/30 03:17"
         },
         "CryptoBooster2026": {
             "configs": 0,
