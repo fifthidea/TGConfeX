@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/01 07:19",
+    "updated": "1405/10/01 07:34",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2557,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8711,
-        "sub-full-echless": 8711,
-        "ir": 1502,
-        "ir-echless": 1502,
-        "ir-actual": 1333,
+        "sub-full": 8709,
+        "sub-full-echless": 8709,
+        "ir": 1499,
+        "ir-echless": 1499,
+        "ir-actual": 1330,
         "decoded": 506
     },
     "channels": {
@@ -21,9 +21,9 @@
             "last_config": null
         },
         "ConfigsHUB": {
-            "configs": 1215,
+            "configs": 1216,
             "active": true,
-            "last_config": "1405/10/01 07:07"
+            "last_config": "1405/10/01 07:22"
         },
         "TheFreeConfigs": {
             "configs": 1190,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 985,
             "active": true,
-            "last_config": "1405/10/01 06:34"
+            "last_config": "1405/10/01 07:24"
         },
         "FreakConfig": {
             "configs": 994,
@@ -93,7 +93,7 @@
         "NamazVPN": {
             "configs": 1989,
             "active": true,
-            "last_config": "1405/10/01 06:35"
+            "last_config": "1405/10/01 07:28"
         },
         "SOSkeyNET": {
             "configs": 1982,
@@ -118,7 +118,7 @@
         "iranconnecting": {
             "configs": 923,
             "active": true,
-            "last_config": "1405/10/01 07:09"
+            "last_config": "1405/10/01 07:22"
         },
         "CafeTweetFa": {
             "configs": 990,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 397,
             "active": true,
-            "last_config": "1405/10/01 07:14"
+            "last_config": "1405/10/01 07:24"
         },
         "vpnfail_v2ray": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/10/01 07:16"
+            "last_config": "1405/10/01 07:32"
         },
         "CryptoBooster2026": {
             "configs": 0,
