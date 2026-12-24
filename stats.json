@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/04 02:19",
+    "updated": "1405/10/04 02:34",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8639,
-        "sub-full-echless": 8639,
-        "ir": 1455,
-        "ir-echless": 1455,
-        "ir-actual": 1289,
+        "sub-full": 8634,
+        "sub-full-echless": 8634,
+        "ir": 1456,
+        "ir-echless": 1456,
+        "ir-actual": 1290,
         "decoded": 527
     },
     "channels": {
@@ -23,12 +23,12 @@
         "ConfigsHUB": {
             "configs": 1139,
             "active": true,
-            "last_config": "1405/10/04 02:13"
+            "last_config": "1405/10/04 02:28"
         },
         "TheFreeConfigs": {
             "configs": 1191,
             "active": true,
-            "last_config": "1405/10/04 02:00"
+            "last_config": "1405/10/04 02:22"
         },
         "persianvpnhub": {
             "configs": 499,
@@ -118,12 +118,12 @@
         "iranconnecting": {
             "configs": 941,
             "active": true,
-            "last_config": "1405/10/04 02:13"
+            "last_config": "1405/10/04 02:28"
         },
         "CafeTweetFa": {
             "configs": 987,
             "active": true,
-            "last_config": "1405/10/04 02:15"
+            "last_config": "1405/10/04 02:32"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 398,
             "active": true,
-            "last_config": "1405/10/04 02:12"
+            "last_config": "1405/10/04 02:26"
         },
         "vpnfail_v2ray": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/10/04 02:16"
+            "last_config": "1405/10/04 02:32"
         },
         "CryptoBooster2026": {
             "configs": 0,
