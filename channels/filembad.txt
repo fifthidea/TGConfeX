@@ -1,3 +1,9 @@
+vless://5a87dc2f-3673-4a0f-a2f4-5e3bb90cda56@104.19.222.91:2096?encryption=none&security=tls&sni=c1.arvnovin.cv&alpn=http%2F1.1&fp=chrome&type=ws&host=c1.arvnovin.cv&path=%2Fassets%2Fv2%2Fsync&headers=%7B%0A%20%20%22Host%22%3A%20%22c1.arvnovin.cv%22%0A%7D#%40filembad
+vless://0be2a8a5-4f28-4944-d196-799559e02469@lak.treqis.ir:80?path=%2Fer%3D2048&security=none&encryption=none&host=clo.treqis.ir&type=httpupgrade#%40filembad
+vmess://eyJhZGQiOiIxMjkuMTQ2LjE0My44MCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJkNDYwM2NjMi1lMGVlLTQ2NTEtODNmNS0xZGI1YjcxNjgxNzciLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicGNzIjoiIiwicG9ydCI6IjQ4MTExIiwicHMiOiJAZmlsZW1iYWQiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=
+vmess://eyJhZGQiOiJidXl2bS5zaGFyZWNlbnRyZS5vbmxpbmUiLCJhaWQiOjAsImhvc3QiOiJidXl2bS5zaGFyZWNlbnRyZS5vbmxpbmUiLCJpZCI6IjIwZTkyODgxLTVmYjQtNGIwNS1iYzc3LTU3OTI5NDc2ZGM2OSIsIm5ldCI6IndzIiwicGF0aCI6Ii9zaGlya2VyIiwicG9ydCI6NDQzLCJwcyI6IkBmaWxlbWJhZCIsInRscyI6InRscyIsInR5cGUiOiJhdXRvIiwic2VjdXJpdHkiOiJhdXRvIiwic2tpcC1jZXJ0LXZlcmlmeSI6dHJ1ZSwic25pIjoiIn0=
+vless://8a723566-5ff9-4b26-bc76-0409f129f889@static.152.3.18.78.clients.your-server.de:443?security=tls&amp;alpn=h2%2Chttp%2F1.1&amp;encryption=none&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;flow=xtls-rprx-vision&amp;sni=static.62.173.31.2.clients.your-server.de#%40filembad
+vless://e4514801-0d5a-42ba-869f-39bd605aef9e@51.44.93.1:22224?encryption=none&amp;security=none&amp;type=tcp#%40filembad
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@23.166.88.189:19999#%40filembad
 vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@79.127.169.139:52014?security=reality&encryption=none&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&headerType=none&type=tcp&flow=xtls-rprx-vision&sni=cloudflare.com&sid=d4b7e8c1a9f2b3e5#%40filembad
 vless://e3861ee2-1512-496c-bd5f-c49ca2608776@91.98.98.152:443?security=reality&encryption=none&pbk=GWAB1Wid-gJl3-jfLmi_2Ab4qv_2pPEJZlnK2hNQczk&headerType=none&type=tcp&flow=xtls-rprx-vision&sni=www.asus.com&sid=158e0d07275f5969#%40filembad
@@ -318,7 +324,6 @@ vless://50dbb011-4bed-4354-b657-eb464aea0a05@aws4873-91dd.ir-learn.com:443?path=
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.206:8080#%40filembad
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.200:8080#%40filembad
 vless://de84ebc1-b565-4036-8bdd-5e6e3612a516@191.217.244.98:443?security=reality&encryption=none&pbk=x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=m.lyard.ru&sid=49ba45948553221f#%40filembad
-vless://5a87dc2f-3673-4a0f-a2f4-5e3bb90cda56@104.19.222.91:2096?encryption=none&security=tls&sni=c1.arvnovin.cv&alpn=http%2F1.1&fp=chrome&type=ws&host=c1.arvnovin.cv&path=%2Fassets%2Fv2%2Fsync&headers=%7B%0A%20%20%22Host%22%3A%20%22c1.arvnovin.cv%22%0A%7D#%40filembad
 vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@172.99.190.54:52014?flow=xtls-rprx-vision&encryption=none&security=reality&sni=cloudflare.com&fp=random&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5&type=tcp&headerType=none#%40filembad
 vless://e3a869b9-b2cd-4070-a209-0e7ada53de9c@160.21.150.180:2083?mode=gun&security=none&encryption=none&type=grpc&serviceName=service-26a089e89452#%40filembad
 vless://507138da-7e9c-45e5-b72c-2afacab290a5@151.123.187.190:443?security=reality&encryption=none&pbk=tApd-0KLGjOb1mUQcYJfMkvlI1av0mhva-yHkLji1BQ&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=al02.importmsk.org#%40filembad
@@ -358,7 +363,6 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@149.7.16.66:19999#%40filembad
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@38.114.120.221:19999#%40filembad
 vmess://eyJ2IjoiMiIsInBzIjoiQGZpbGVtYmFkIiwiYWRkIjoiMTUxLjI0Mi4zMS4xNzkiLCJwb3J0IjoxMjcwLCJhaWQiOjAsInNjeSI6ImF1dG8iLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsInRscyI6InRscyIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1Iiwic25pIjoieG1maGxweS5jb20iLCJza2lwLWNlcnQtdmVyaWZ5Ijp0cnVlfQ==
-vmess://eyJhZGQiOiIxMjkuMTQ2LjE0My44MCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJkNDYwM2NjMi1lMGVlLTQ2NTEtODNmNS0xZGI1YjcxNjgxNzciLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicGNzIjoiIiwicG9ydCI6IjQ4MTExIiwicHMiOiJAZmlsZW1iYWQiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=
 vless://6cb3e880-a139-48f2-b3ca-5378f3351372@194.29.79.117:433?encryption=mlkem768x25519plus.native.0rtt.pfguSOsg9T_XrEzuQ691gBhV-o0uPhKHpsbJIRMIkFU&security=none&type=tcp&headerType=none#%40filembad
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@79.127.184.104:19999?type=tcp#%40filembad
 ss://YWVzLTI1Ni1nY206MTIzNDU2@8.216.14.94:5555#%40filembad
@@ -974,7 +978,3 @@ vless://ca4edf7b-ae98-46c3-8e80-43aa87e10481@150.251.142.38:8443?encryption=none
 vless://cda0862a-0f87-4be9-8ed8-1d0c9e382839@195.206.235.200:443?encryption=none&security=reality&sni=15b171g.nl7.h1clayd.click&fp=chrome&pbk=zbz--PMjcIC4Ggr3j-ibDf0fzXRTj0lM_HzjPJyMkVE&sid=50a749f0eccb628c&type=grpc&authority=Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&serviceName=5b79e8a94241&mode=gun#%40filembad
 vless://f66c4734-7cc9-44f4-8aa1-86bf7cf0cad3@46.224.192.107:443?security=reality&encryption=none&pbk=A3DqFn__eLQ8swQ1UXnMR-AOmdy3wdUyU3DdbRv4JDo&headerType=none&fp=chrome&spx=%2F&type=tcp&flow=xtls-rprx-vision&sni=www.apple.com&sid=cf91750ad1e6c735#%40filembad
 trojan://e0e09a65-9868-43de-9265-0af95e8b4dd8@trj.thugiping.com:443?security=tls&sni=grmtrj.thugiping.com&fp=chrome&type=ws&path=%2F#%40filembad
-vless://c77f380d-11f9-4459-bd85-b33da2bbfb56@gn.zweshop.ir:8443?security=reality&encryption=none&pbk=E5hpT3rlTIuWVGcgA6_UDrv3q6G4BGHtI8xe-oXPV0A&headerType=none&fp=edge&spx=%2Fapi%2Fstream&type=tcp&sni=static.yandex.net&sid=e254ee3a57dfab7d#%40filembad
-ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTo0Y0dEMFVrUTFST3ViZTktbkc3VHkyMmpTbTVCR0c0Uw%3D%3D@vip3.zariny.life:20700#%40filembad
-vless://eb11f13e-ac07-0002-95c2-4df2c4851e15@94.185.83.38:443?security=reality&encryption=none&pbk=6VMgXXhZdJCiOG05EyK_zTHh00kpFGrZJeZIEPgqhjY&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=brointelengence.com&sid=1c3e8241a8743df9#%40filembad
-vless://d5d738da-85e7-5ed0-fad0-491488c77ccf@46.62.152.237:8009?security=tls&encryption=none&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=hy.cksurge.ir#%40filembad
