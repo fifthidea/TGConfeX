@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/05 05:04",
+    "updated": "1405/10/05 05:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8646,
-        "sub-full-echless": 8645,
-        "ir": 1411,
-        "ir-echless": 1411,
-        "ir-actual": 1249,
+        "sub-full": 8645,
+        "sub-full-echless": 8644,
+        "ir": 1410,
+        "ir-echless": 1410,
+        "ir-actual": 1248,
         "decoded": 511
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1190,
             "active": true,
-            "last_config": "1405/10/05 04:46"
+            "last_config": "1405/10/05 05:08"
         },
         "persianvpnhub": {
             "configs": 499,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 997,
             "active": true,
-            "last_config": "1405/10/05 04:44"
+            "last_config": "1405/10/05 05:13"
         },
         "FreakConfig": {
             "configs": 994,
@@ -108,12 +108,12 @@
         "chillguy_vpn": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/10/05 04:36"
+            "last_config": "1405/10/05 05:06"
         },
         "filembad": {
             "configs": 975,
             "active": true,
-            "last_config": "1405/10/05 04:34"
+            "last_config": "1405/10/05 05:02"
         },
         "iranconnecting": {
             "configs": 927,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 398,
             "active": true,
-            "last_config": "1405/10/05 05:01"
+            "last_config": "1405/10/05 05:17"
         },
         "vpnfail_v2ray": {
             "configs": 986,
             "active": true,
-            "last_config": "1405/10/05 04:50"
+            "last_config": "1405/10/05 05:15"
         },
         "CryptoBooster2026": {
             "configs": 0,
