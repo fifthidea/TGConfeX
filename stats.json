@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/05 05:34",
+    "updated": "1405/10/05 05:49",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,8 +7,8 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8642,
-        "sub-full-echless": 8641,
+        "sub-full": 8640,
+        "sub-full-echless": 8639,
         "ir": 1410,
         "ir-echless": 1410,
         "ir-actual": 1248,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 997,
             "active": true,
-            "last_config": "1405/10/05 05:27"
+            "last_config": "1405/10/05 05:44"
         },
         "FreakConfig": {
             "configs": 994,
@@ -91,9 +91,9 @@
             "last_config": "1405/10/05 01:13"
         },
         "NamazVPN": {
-            "configs": 1991,
+            "configs": 1992,
             "active": true,
-            "last_config": "1405/10/05 04:19"
+            "last_config": "1405/10/05 05:41"
         },
         "SOSkeyNET": {
             "configs": 1990,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 398,
             "active": true,
-            "last_config": "1405/10/05 05:31"
+            "last_config": "1405/10/05 05:47"
         },
         "vpnfail_v2ray": {
             "configs": 986,
             "active": true,
-            "last_config": "1405/10/05 05:30"
+            "last_config": "1405/10/05 05:48"
         },
         "CryptoBooster2026": {
             "configs": 0,
