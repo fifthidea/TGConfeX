@@ -1,3 +1,4 @@
+vless://dbe0418c-1f80-4a3a-a32b-73ca6e8c3872@185.194.38.31:443?encryption=none&extra={
 vless://ae63fc82-33cf-4e57-abf1-431067ee54ff@179.254.166.8:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=/grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo/&allowInsecure=0&sni=rankbackoff.cleanfoodshop.org#Config
 vless://e4514801-0d5a-42ba-869f-39bd605aef9e@51.24.131.141:22222?encryption=none&security=none&type=tcp#Config
 vless://e4514801-0d5a-42ba-869f-39bd605aef9e@51.24.131.141:22223?encryption=none&security=none&type=tcp#Config
@@ -494,4 +495,3 @@ vless://81629f74-4ef8-46c5-96f2-48cb0aa1e68e@helixop.myddns.me:2053?fp=chrome&sn
 vless://e4514801-0d5a-42ba-869f-39bd605aef9e@13.135.240.196:22223?encryption=none&security=none&type=tcp#Config
 vless://376a3c7f-f765-403d-ab16-b8ff7fed1f1a@aisplay.ais.co.th:80?path=/yay&security=none&encryption=none&host=d37bawnvqx75hf.cloudfront.net&type=ws#Config
 vmess://eyJhZGQiOiJzcGFpbi5zbWFydHB1bXAuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiMDgyZWQ0NzktOTE0ZC00ZDcyLTk4ZjctOWU4ZmZhMTYzNmQ0IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIyMDQ1IiwicHMiOiJDb25maWcgMSAtIEBsZWJlcnRhZCIsInNjeSI6ImF1dG8iLCJzbmkiOiIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=
-vmess://eyJhZGQiOiJzcGFpbi5zbWFydHB1bXAuaXIiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiMDgyZWQ0NzktOTE0ZC00ZDcyLTk4ZjctOWU4ZmZhMTYzNmQ0IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIyMDE1IiwicHMiOiJDb25maWcgMiAtIEBsZWJlcnRhZCIsInNjeSI6ImF1dG8iLCJzbmkiOiIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=
