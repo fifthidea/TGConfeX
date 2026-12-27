@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/06 06:04",
+    "updated": "1405/10/06 06:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8683,
-        "sub-full-echless": 8679,
-        "ir": 1456,
-        "ir-echless": 1455,
-        "ir-actual": 1293,
+        "sub-full": 8686,
+        "sub-full-echless": 8682,
+        "ir": 1457,
+        "ir-echless": 1456,
+        "ir-actual": 1294,
         "decoded": 511
     },
     "channels": {
@@ -88,7 +88,7 @@
         "GalaxyMVPN": {
             "configs": 1991,
             "active": true,
-            "last_config": "1405/10/06 03:37"
+            "last_config": "1405/10/06 06:16"
         },
         "NamazVPN": {
             "configs": 1986,
@@ -98,7 +98,7 @@
         "SOSkeyNET": {
             "configs": 1991,
             "active": true,
-            "last_config": "1405/10/06 03:37"
+            "last_config": "1405/10/06 06:16"
         },
         "V2rayBaaz": {
             "configs": 300,
@@ -113,12 +113,12 @@
         "filembad": {
             "configs": 979,
             "active": true,
-            "last_config": "1405/10/06 05:52"
+            "last_config": "1405/10/06 06:16"
         },
         "iranconnecting": {
-            "configs": 970,
+            "configs": 972,
             "active": true,
-            "last_config": "1405/10/06 03:38"
+            "last_config": "1405/10/06 06:16"
         },
         "CafeTweetFa": {
             "configs": 985,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 399,
             "active": true,
-            "last_config": "1405/10/06 05:47"
+            "last_config": "1405/10/06 06:05"
         },
         "vpnfail_v2ray": {
             "configs": 986,
             "active": true,
-            "last_config": "1405/10/06 06:01"
+            "last_config": "1405/10/06 06:16"
         },
         "CryptoBooster2026": {
             "configs": 0,
