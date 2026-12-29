@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/08 04:49",
+    "updated": "1405/10/08 05:04",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -9,9 +9,9 @@
     "subscriptions": {
         "sub-full": 8388,
         "sub-full-echless": 8387,
-        "ir": 1575,
-        "ir-echless": 1575,
-        "ir-actual": 1396,
+        "ir": 1574,
+        "ir-echless": 1574,
+        "ir-actual": 1395,
         "decoded": 437
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1192,
             "active": true,
-            "last_config": "1405/10/08 04:34"
+            "last_config": "1405/10/08 04:56"
         },
         "persianvpnhub": {
             "configs": 498,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 1000,
             "active": true,
-            "last_config": "1405/10/08 04:43"
+            "last_config": "1405/10/08 04:56"
         },
         "FreakConfig": {
             "configs": 995,
@@ -108,12 +108,12 @@
         "chillguy_vpn": {
             "configs": 972,
             "active": true,
-            "last_config": "1405/10/08 04:36"
+            "last_config": "1405/10/08 05:01"
         },
         "filembad": {
             "configs": 975,
             "active": true,
-            "last_config": "1405/10/08 04:34"
+            "last_config": "1405/10/08 04:59"
         },
         "iranconnecting": {
             "configs": 933,
@@ -131,9 +131,9 @@
             "last_config": null
         },
         "lebertad": {
-            "configs": 492,
+            "configs": 493,
             "active": true,
-            "last_config": "1405/10/08 04:32"
+            "last_config": "1405/10/08 04:52"
         },
         "meliproxyy": {
             "configs": 493,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 398,
             "active": true,
-            "last_config": "1405/10/08 04:40"
+            "last_config": "1405/10/08 04:57"
         },
         "vpnfail_v2ray": {
             "configs": 991,
             "active": true,
-            "last_config": "1405/10/08 04:45"
+            "last_config": "1405/10/08 05:01"
         },
         "CryptoBooster2026": {
             "configs": 0,
