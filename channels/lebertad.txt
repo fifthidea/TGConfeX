@@ -1,3 +1,7 @@
+vless://f45a9021-3ce4-419b-9c43-c1f1703ee168@grs3.camellora1.ir:80?security=none&encryption=mlkem768x25519plus.native.0rtt.pm7ViVtIHt3CBajw2BBghBgNIHHC8F8AWxKSOVD0eUM&host=tgju.org&headerType=http&type=tcp#Config
+vless://f45a9021-3ce4-419b-9c43-c1f1703ee168@grs2.camellora1.ir:80?security=none&encryption=mlkem768x25519plus.native.0rtt.pm7ViVtIHt3CBajw2BBghBgNIHHC8F8AWxKSOVD0eUM&host=tgju.org&headerType=http&type=tcp#Config
+vless://f45a9021-3ce4-419b-9c43-c1f1703ee168@f-input-1.kryvento.ir:443?pcs=e1eb6d676f7cd067c43bcfa424dba72c0f6f51a37c64ccd7297c5d8a74c8f6be&security=tls&alpn=h2,http/1.1&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&sni=f-output-1.kryvento.ir#Config
+vless://f45a9021-3ce4-419b-9c43-c1f1703ee168@grs2.camellora1.ir:80?security=none&encryption=mlkem768x25519plus.native.0rtt.pm7ViVtIHt3CBajw2BBghBgNIHHC8F8AWxKSOVD0e…#Config
 vless://a33f9fb8-51bb-46d0-8d3a-6b54fdc15943@207.244.243.12:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.cloudflare.com&fp=chrome&pbk=7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg&sid=d5f348390b201e86&type=tcp&headerType=none#Config
 vless://34f0d04c-aa0b-4b80-9b85-2bbdd54e2845@145.239.69.111:20316?path=/mb-vless&security=none&encryption=none&type=ws#Config
 vless://2832d94b-d27d-4636-be41-e2a7876cda83@145.239.69.111:20316?path=/mb-vless&security=none&encryption=none&type=ws#Config
@@ -485,7 +489,3 @@ vless://8e8aed49-cd8c-4673-9673-28f274a1f861@89.125.124.254:443?security=reality
 vless://fc66f21f-419c-41ff-8753-2c4c96a29dfd@157.90.163.56:443?path=/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560&security=tls&encryption=none&insecure=0&host=nam.node-37.ir&fp=chrome&type=ws&allowInsecure=0&sni=nam.node-37.ir#Config
 vless://9cfb9531-936a-4b4d-815f-fe56d777d621@83.168.124.21:443?security=reality&encryption=none&pbk=IYvnJ6R6tVMVRUUMO5FS0WdtZGKoozagUq8ddkK07x8&host=/?TELEGRAM---MARAMBASHI---MARAMBASHI---MARAMBASHI---MARAMBASHI&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=pl.syserv1.net&sid=f852bc42b7ad6bce#Config
 vless://0e7d78c4-0d2e-4c8f-837f-d3a0b76fde85@194.39.254.187:26139?encryption=mlkem768x25519plus.native.0rtt.li7xfZhY7UQVsGphqbA7VwHwuOW8dy3_xiS9smlBqBk&security=none&type=tcp&headerType=none#Config
-vless://0e7d78c4-0d2e-4c8f-837f-d3a0b76fde85@91.108.145.231:26131?encryption=none&security=none&type=tcp&headerType=http&path=/&host=apple.com#Config
-vless://0e7d78c4-0d2e-4c8f-837f-d3a0b76fde85@apig.arxcloud-host2.ir:5687?encryption=none&security=reality&type=tcp&headerType=none&sni=deepl.com&fp=chrome&alpn=h2,http/1.1&pbk=3Rq9hShQqueXFL-WkIBIFlC6UKJGirCAJ6qgFJPIqEM&sid=e2952ca2e42f4e8e#Config
-vless://0e7d78c4-0d2e-4c8f-837f-d3a0b76fde85@apiu.arxcloud-host2.ir:5687?encryption=none&security=reality&type=tcp&headerType=none&sni=deepl.com&fp=chrome&alpn=h2,http/1.1&pbk=3Rq9hShQqueXFL-WkIBIFlC6UKJGirCAJ6qgFJPIqEM&sid=e2952ca2e42f4e8e#Config
-vless://e4514801-0d5a-42ba-869f-39bd605aef9e@15.236.62.100:22224?encryption=none&security=none&type=tcp#Config
