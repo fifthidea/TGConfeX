@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/08 05:04",
+    "updated": "1405/10/08 05:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8388,
-        "sub-full-echless": 8387,
-        "ir": 1574,
-        "ir-echless": 1574,
-        "ir-actual": 1395,
+        "sub-full": 8387,
+        "sub-full-echless": 8386,
+        "ir": 1573,
+        "ir-echless": 1573,
+        "ir-actual": 1394,
         "decoded": 437
     },
     "channels": {
@@ -23,7 +23,7 @@
         "ConfigsHUB": {
             "configs": 1267,
             "active": true,
-            "last_config": "1405/10/08 04:45"
+            "last_config": "1405/10/08 05:15"
         },
         "TheFreeConfigs": {
             "configs": 1192,
@@ -118,7 +118,7 @@
         "iranconnecting": {
             "configs": 933,
             "active": true,
-            "last_config": "1405/10/08 04:45"
+            "last_config": "1405/10/08 05:15"
         },
         "CafeTweetFa": {
             "configs": 993,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 398,
             "active": true,
-            "last_config": "1405/10/08 04:57"
+            "last_config": "1405/10/08 05:13"
         },
         "vpnfail_v2ray": {
             "configs": 991,
             "active": true,
-            "last_config": "1405/10/08 05:01"
+            "last_config": "1405/10/08 05:11"
         },
         "CryptoBooster2026": {
             "configs": 0,
