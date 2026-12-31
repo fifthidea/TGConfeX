@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/10 09:19",
+    "updated": "1405/10/10 09:34",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,12 +7,12 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8426,
-        "sub-full-echless": 8425,
-        "ir": 1774,
-        "ir-echless": 1774,
-        "ir-actual": 1600,
-        "decoded": 517
+        "sub-full": 8427,
+        "sub-full-echless": 8426,
+        "ir": 1772,
+        "ir-echless": 1772,
+        "ir-actual": 1598,
+        "decoded": 536
     },
     "channels": {
         "ConfigsHUB2": {
@@ -21,14 +21,14 @@
             "last_config": null
         },
         "ConfigsHUB": {
-            "configs": 1163,
+            "configs": 1170,
             "active": true,
-            "last_config": "1405/10/10 09:16"
+            "last_config": "1405/10/10 09:31"
         },
         "TheFreeConfigs": {
             "configs": 1193,
             "active": true,
-            "last_config": "1405/10/10 09:00"
+            "last_config": "1405/10/10 09:22"
         },
         "persianvpnhub": {
             "configs": 498,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 999,
             "active": true,
-            "last_config": "1405/10/10 08:50"
+            "last_config": "1405/10/10 09:28"
         },
         "FreakConfig": {
             "configs": 995,
@@ -88,17 +88,17 @@
         "GalaxyMVPN": {
             "configs": 1984,
             "active": true,
-            "last_config": "1405/10/10 09:01"
+            "last_config": "1405/10/10 09:28"
         },
         "NamazVPN": {
             "configs": 1987,
             "active": true,
-            "last_config": "1405/10/10 09:10"
+            "last_config": "1405/10/10 09:18"
         },
         "SOSkeyNET": {
             "configs": 1984,
             "active": true,
-            "last_config": "1405/10/10 09:01"
+            "last_config": "1405/10/10 09:28"
         },
         "V2rayBaaz": {
             "configs": 300,
@@ -118,12 +118,12 @@
         "iranconnecting": {
             "configs": 941,
             "active": true,
-            "last_config": "1405/10/10 09:17"
+            "last_config": "1405/10/10 09:31"
         },
         "CafeTweetFa": {
             "configs": 983,
             "active": true,
-            "last_config": "1405/10/10 09:15"
+            "last_config": "1405/10/10 09:32"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 486,
             "active": true,
-            "last_config": "1405/10/10 09:08"
+            "last_config": "1405/10/10 09:30"
         },
         "meliproxyy": {
             "configs": 491,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 395,
             "active": true,
-            "last_config": "1405/10/10 09:16"
+            "last_config": "1405/10/10 09:31"
         },
         "vpnfail_v2ray": {
             "configs": 993,
             "active": true,
-            "last_config": "1405/10/10 09:12"
+            "last_config": "1405/10/10 09:29"
         },
         "CryptoBooster2026": {
             "configs": 0,
@@ -176,7 +176,7 @@
             },
             "ConfigsHUB": {
                 "active": true,
-                "last_config": "1405/10/10 09:15",
+                "last_config": "1405/10/10 09:30",
                 "files_downloaded": 200
             }
         },
@@ -184,14 +184,14 @@
         "files_downloaded": 200,
         "files_attempted": 200,
         "files_with_txt_output": 199,
-        "configs_extracted": 2469,
+        "configs_extracted": 2398,
         "raw_json": {
-            "json_blocks_found": 91,
+            "json_blocks_found": 90,
             "json_profiles_found": 869,
             "json_configs_converted": 868,
             "json_configs_unsupported": 1
         },
-        "configs_valid": 2463,
-        "configs_unique": 517
+        "configs_valid": 2392,
+        "configs_unique": 536
     }
 }
