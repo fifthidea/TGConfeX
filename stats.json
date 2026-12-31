@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/11 01:19",
+    "updated": "1405/10/11 01:34",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8430,
-        "sub-full-echless": 8429,
-        "ir": 1888,
-        "ir-echless": 1888,
-        "ir-actual": 1701,
+        "sub-full": 8432,
+        "sub-full-echless": 8431,
+        "ir": 1890,
+        "ir-echless": 1890,
+        "ir-actual": 1703,
         "decoded": 498
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1191,
             "active": true,
-            "last_config": "1405/10/11 01:08"
+            "last_config": "1405/10/11 01:30"
         },
         "persianvpnhub": {
             "configs": 499,
@@ -108,22 +108,22 @@
         "chillguy_vpn": {
             "configs": 992,
             "active": true,
-            "last_config": "1405/10/11 01:11"
+            "last_config": "1405/10/11 01:31"
         },
         "filembad": {
             "configs": 992,
             "active": true,
-            "last_config": "1405/10/11 01:07"
+            "last_config": "1405/10/11 01:30"
         },
         "iranconnecting": {
             "configs": 958,
             "active": true,
-            "last_config": "1405/10/11 01:12"
+            "last_config": "1405/10/11 01:27"
         },
         "CafeTweetFa": {
             "configs": 985,
             "active": true,
-            "last_config": "1405/10/11 01:16"
+            "last_config": "1405/10/11 01:31"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 500,
             "active": true,
-            "last_config": "1405/10/11 01:13"
+            "last_config": "1405/10/11 01:28"
         },
         "meliproxyy": {
             "configs": 493,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 395,
             "active": true,
-            "last_config": "1405/10/11 01:10"
+            "last_config": "1405/10/11 01:26"
         },
         "vpnfail_v2ray": {
             "configs": 994,
             "active": true,
-            "last_config": "1405/10/11 01:16"
+            "last_config": "1405/10/11 01:29"
         },
         "CryptoBooster2026": {
             "configs": 0,
