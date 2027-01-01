@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/11 05:04",
+    "updated": "1405/10/11 05:19",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,11 +7,11 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 8462,
-        "sub-full-echless": 8462,
+        "sub-full": 8461,
+        "sub-full-echless": 8461,
         "ir": 1903,
         "ir-echless": 1903,
-        "ir-actual": 1717,
+        "ir-actual": 1716,
         "decoded": 498
     },
     "channels": {
@@ -28,7 +28,7 @@
         "TheFreeConfigs": {
             "configs": 1192,
             "active": true,
-            "last_config": "1405/10/11 04:48"
+            "last_config": "1405/10/11 05:10"
         },
         "persianvpnhub": {
             "configs": 499,
@@ -78,7 +78,7 @@
         "Farah_VPN": {
             "configs": 999,
             "active": true,
-            "last_config": "1405/10/11 04:27"
+            "last_config": "1405/10/11 05:05"
         },
         "FreakConfig": {
             "configs": 995,
@@ -108,12 +108,12 @@
         "chillguy_vpn": {
             "configs": 993,
             "active": true,
-            "last_config": "1405/10/11 04:31"
+            "last_config": "1405/10/11 05:06"
         },
         "filembad": {
             "configs": 993,
             "active": true,
-            "last_config": "1405/10/11 04:28"
+            "last_config": "1405/10/11 05:05"
         },
         "iranconnecting": {
             "configs": 962,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 394,
             "active": true,
-            "last_config": "1405/10/11 04:59"
+            "last_config": "1405/10/11 05:12"
         },
         "vpnfail_v2ray": {
             "configs": 993,
             "active": true,
-            "last_config": "1405/10/11 05:02"
+            "last_config": "1405/10/11 05:16"
         },
         "CryptoBooster2026": {
             "configs": 0,
