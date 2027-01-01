@@ -1,3 +1,4 @@
+vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@38.109.228.76:52014?security=reality&encryption=none&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&headerType=none&fp=random&type=tcp&flow=xtls-rprx-vision&sni=cloudflare.com&sid=d4b7e8c1a9f2b3e5#Config
 vless://41867aeb-aa53-4ef0-878d-64c9e4e23f54@tun.qorvantis.ir:20114?security=reality&encryption=none&pbk=3wdR8UMYyichMRBuH6KEc8mhVp_HYvjTcxU1b8EM810&headerType=none&fp=chrome&spx=/85ca0ad5f640920&type=tcp&sni=dl.google.com&sid=00004e92#Config
 vless://41867aeb-aa53-4ef0-878d-64c9e4e23f54@tun.qorvantis.ir:20115?security=reality&encryption=none&pbk=lmbktNc4mXXtC3cXAMIwHK5YjR27E_DgQYjIzWPykig&headerType=none&fp=chrome&spx=/85ca0ad5f640920&type=tcp&sni=dl.google.com&sid=00004e93#Config
 vless://41867aeb-aa53-4ef0-878d-64c9e4e23f54@tun.qorvantis.ir:20116?security=reality&encryption=none&pbk=C8S3QfS7ZWFQ9d_JISaHmgUg158TsZOy6es9YEIl4RU&headerType=none&fp=chrome&spx=/85ca0ad5f640920&type=tcp&sni=dl.google.com&sid=00004e94#Config
@@ -497,4 +498,3 @@ vless://cc92ca12-5dfa-48f2-8624-33aea884e3b3@miow.amberleaf6.xyz:2080?encryption
 vless://cc92ca12-5dfa-48f2-8624-33aea884e3b3@miow.amberleaf6.xyz:8448?encryption=mlkem768x25519plus.native.0rtt.ojgRWxBTGw4yXNFN7tudXOVGKofe4AM16_ZNwtu8iAs&security=tls&type=ws&headerType=none&path=/smsnjsjansmdk&host=miow.amberleaf6.xyz&sni=p919p.dsui.ir&fp=chrome#Config
 vless://3888f6d3-026a-435e-a89f-631124d2c363@game.celvixo.ir:2087?path=/&security=none&encryption=none&host=cp.xelzano.ir&type=ws#Config
 vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@67.220.73.251:52014?flow=xtls-rprx-vision&security=reality&sni=cloudflare.com&fp=chrome&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5#Config
-vless://834c5acf-3e9d-470b-87bd-b1f128a73476@game.celvixo.ir:2087?encryption=none&host=cp.xelzano.ir&path=/&security=none&type=ws#Config
