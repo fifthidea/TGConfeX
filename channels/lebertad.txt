@@ -1,3 +1,5 @@
+vless://a7c264fd-d334-4da1-b3f2-dff28325e2b3@cdn.yemnaro.ir:443?flow=xtls-rprx-vision&encryption=none&security=reality&sni=opensuse.org&fp=firefox&pbk=EMMr7Eqwy3wpgbatnOaAmym5Tm4nXyJlC83iVvCadmk&sid=f3f00787a8b3f471&type=tcp&headerType=none#Config
+vless://81dfbb87-8a0a-4e72-b071-c0a30f63bc99@wwww.fervian.ir:443?mode=auto&path=/قیمت-دلار&security=&encryption=mlkem768x25519plus.native.0rtt.K8eL5Z_OJxDvZjuhMYqNwVi23FNw-OaR-IeavR5WRhc&host=tgju.org&type=xhttp#Config
 vless://ae963fa1-4bee-460c-8ba4-4256eb990125@46.226.166.205:39133?encryption=none&security=reality&sni=www.amazon.com&fp=chrome&pbk=zFuZXclxQrHGiWLPO2qh-MC760WCF8l_Yfqt9OPLxmk&sid=120443&spx=/&type=tcp&headerType=none#Config
 vless://669b15b9-a618-47a6-ab0b-6210767ba6fd@185.66.68.201:8080?mode=auto&path=/&security=none&encryption=none&type=xhttp#Config
 vless://71b9b927-f2bd-4443-bd61-85518410be69@141.0.187.228:2083?encryption=none&security=tls&sni=speedtestmark.com&fp=chrome&insecure=0&allowInsecure=0&type=ws&path=/vless-ws#Config
@@ -23,7 +25,6 @@ vless://0d9f2665-9672-40a0-9bf8-3c7e551ffe6b@140.225.209.136:24443?encryption=no
 vless://b146167d-ae82-4cd4-907c-e28f124d68e8@201.78.130.42:443?encryption=none&security=tls&sni=edge-de-2688.lumetracloudnetwork.app&fp=firefox&alpn=http/1.1&type=tcp&headerType=none#Config
 vless://c77f2931-db22-4823-b9f8-492b2d8b622c@cdn.id.supercell.com:443?encryption=none&security=tls&sni=dm7i0711dbuto.cloudfront.net&fp=hellochrome_120&alpn=http/1.1&type=ws&host=dm7i0711dbuto.cloudfront.net&path=/f245f1863fca206ceacb5895#Config
 vless://81dfbb87-8a0a-4e72-b071-c0a30f63bc99@ww.fervian.ir:443?encryption=mlkem768x25519plus.native.0rtt.K8eL5Z_OJxDvZjuhMYqNwVi23FNw-OaR-IeavR5WRhc&security=none&type=xhttp&host=tgju.org&path=/قیمت-دلار&mode=auto#Config
-vless://81dfbb87-8a0a-4e72-b071-c0a30f63bc99@wwww.fervian.ir:443?encryption=mlkem768x25519plus.native.0rtt.K8eL5Z_OJxDvZjuhMYqNwVi23FNw-OaR-IeavR5WRhc&security=none&type=xhttp&host=tgju.org&path=/قیمت-دلار&mode=auto#Config
 vless://7f2d908f-9773-42fd-be7d-7c7ccc6682d7@31.77.30.236:8443?encryption=none&security=tls&sni=ee3.relayhub.icu&fp=chrome&type=xhttp&path=/connect&mode=packet-up#Config
 vless://4e4f1f70-5e56-4a76-bb9d-db087f4690c4@172.67.217.240:443?encryption=none&type=ws&security=tls&sni=jp3.yohototo.top&fp=qq&host=jp3.yohototo.top&path=/tyxyws#Config
 vless://de70289e-6458-40d3-a06f-24535e933fd0@www.deepseek.lifestyle:443?path=/41099/mitivpn&security=tls&alpn=h3,h2,http/1.1&encryption=none&insecure=0&host=www.deepseek.lifestyle&fp=chrome&type=httpupgrade&allowInsecure=0&sni=www.deepseek.lifestyle#Config
@@ -486,4 +487,3 @@ vless://fa670a1a-71b7-441d-841d-8955f6ed5147@xray1-direct-mci1-fs-ce.freesocks.w
 vless://6f2443a4-9c9d-7953-7756-b3d9dedda4f6@nl1.hyperlinklt.com:11219?security=tls&alpn=h2,http/1.1&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=nl1.hyperlinklt.com#Config
 vless://6f2443a4-9c9d-7953-7756-b3d9dedda4f6@lu1.hyperlinklt.com:11219?security=tls&alpn=h2,http/1.1&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=lu1.hyperlinklt.com#Config
 vless://6f2443a4-9c9d-7953-7756-b3d9dedda4f6@lu3.hyperlinklt.com:11219?security=tls&alpn=h2,http/1.1&encryption=none&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&flow=xtls-rprx-vision&sni=lu3.hyperlinklt.com#Config
-vmess://eyJhZGQiOiI4Ny4xMDcuOTIuMTI3IiwiaWQiOiJiZGEyNjdkOS05NTkzLTQ2MDEtYjQ4OS1mNGEwMzMyZWRlNWIiLCJuZXQiOiJ0Y3AiLCJwb3J0IjoxMDAxNywicHMiOiJDb25maWcgMSAtIEBsZWJlcnRhZCIsInNjeSI6ImF1dG8iLCJ0bHMiOiJub25lIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9
