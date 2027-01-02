@@ -1,5 +1,5 @@
 {
-    "updated": "1405/10/12 15:19",
+    "updated": "1405/10/12 15:34",
     "ir_filter": {
         "source": "RIPE NCC",
         "cidr_network_count": 2556,
@@ -7,12 +7,12 @@
         "ipv6_network_count": 579
     },
     "subscriptions": {
-        "sub-full": 9736,
-        "sub-full-echless": 9733,
+        "sub-full": 9730,
+        "sub-full-echless": 9727,
         "ir": 2628,
         "ir-echless": 2626,
         "ir-actual": 2420,
-        "decoded": 566
+        "decoded": 543
     },
     "channels": {
         "ConfigsHUB2": {
@@ -21,14 +21,14 @@
             "last_config": null
         },
         "ConfigsHUB": {
-            "configs": 1423,
+            "configs": 1421,
             "active": true,
-            "last_config": "1405/10/12 15:10"
+            "last_config": "1405/10/12 15:25"
         },
         "TheFreeConfigs": {
             "configs": 1192,
             "active": true,
-            "last_config": "1405/10/12 14:54"
+            "last_config": "1405/10/12 15:16"
         },
         "persianvpnhub": {
             "configs": 499,
@@ -113,17 +113,17 @@
         "filembad": {
             "configs": 991,
             "active": true,
-            "last_config": "1405/10/12 15:16"
+            "last_config": "1405/10/12 15:18"
         },
         "iranconnecting": {
             "configs": 955,
             "active": true,
-            "last_config": "1405/10/12 15:10"
+            "last_config": "1405/10/12 15:31"
         },
         "CafeTweetFa": {
             "configs": 989,
             "active": true,
-            "last_config": "1405/10/12 15:16"
+            "last_config": "1405/10/12 15:31"
         },
         "ایرانی ـروید": {
             "configs": 0,
@@ -133,7 +133,7 @@
         "lebertad": {
             "configs": 494,
             "active": true,
-            "last_config": "1405/10/12 15:17"
+            "last_config": "1405/10/12 15:28"
         },
         "meliproxyy": {
             "configs": 491,
@@ -153,12 +153,12 @@
         "v2ray_free_conf": {
             "configs": 397,
             "active": true,
-            "last_config": "1405/10/12 15:17"
+            "last_config": "1405/10/12 15:27"
         },
         "vpnfail_v2ray": {
             "configs": 994,
             "active": true,
-            "last_config": "1405/10/12 15:13"
+            "last_config": "1405/10/12 15:27"
         },
         "CryptoBooster2026": {
             "configs": 0,
@@ -176,22 +176,22 @@
             },
             "ConfigsHUB": {
                 "active": true,
-                "last_config": "1405/10/12 15:10",
+                "last_config": "1405/10/12 15:25",
                 "files_downloaded": 200
             }
         },
         "status": "updated",
         "files_downloaded": 200,
         "files_attempted": 200,
-        "files_with_txt_output": 163,
-        "configs_extracted": 1713,
+        "files_with_txt_output": 159,
+        "configs_extracted": 1643,
         "raw_json": {
-            "json_blocks_found": 48,
-            "json_profiles_found": 461,
-            "json_configs_converted": 461,
+            "json_blocks_found": 45,
+            "json_profiles_found": 446,
+            "json_configs_converted": 446,
             "json_configs_unsupported": 0
         },
-        "configs_valid": 1713,
-        "configs_unique": 566
+        "configs_valid": 1643,
+        "configs_unique": 543
     }
 }
